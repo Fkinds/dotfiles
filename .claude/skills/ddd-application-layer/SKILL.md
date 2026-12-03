@@ -154,8 +154,8 @@ class CancelOrderOutput:
 - 変換は view / exception handler の 1 か所にまとめる(DRF なら custom exception handler)。
   usecase ごとに try/except を書き散らさない。
 - `except Exception: pass` のような握り潰しは、不変条件の違反を無かったことにする。
-- 業務上ありふれた否定的結果(却下・在庫切れ)は、例外ではなく戻り値で返す
-  ([operation-result-design](../operation-result-design/SKILL.md))。
+- 処理した結果として記録する否定的な結果(審査の却下など)は、例外ではなく戻り値で返す
+  ([operation-result-design](../operation-result-design/SKILL.md) 第 1 節)。
 - 集約が存在しないのは業務ルール違反ではなくアプリケーションの都合なので、`OrderNotFound` は
   アプリケーション層に置く。
 
