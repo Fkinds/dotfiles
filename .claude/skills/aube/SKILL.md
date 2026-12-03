@@ -83,22 +83,18 @@ jailBuildPermissions:
     network: true
 ```
 
-## CI での固定
+## CI と Docker
 
 - **`endevco/aube-action` は `@v1` ではなくコミット SHA で固定する。** タグは動く。
 - `version:` も `latest` ではなく厳密なリリース(例 `1.16.0`)を指定する。
-- **Dockerfile で `@endevco/aube` をグローバル導入するときは非 root ユーザーで。**
-  postinstall がプラットフォーム別バイナリを取りに行くため、root だとそのまま root で走る。
+- Docker イメージでは、npm で `@endevco/aube` をグローバル導入してから `aube install` する。
+  **グローバル導入は非 root ユーザーで行う。** postinstall がプラットフォーム別バイナリを
+  取りに行くため、root だとそのまま root で走る。
 
-## このリポジトリでの決めごと
+## pnpm から移行するとき
 
-- フロントエンドは `client/vue-workspace/sample-vue/`。
-- ロックファイルは `pnpm-lock.yaml` のまま(aube がその場で読み書きする)。
-  `aube-lock.yaml` へは移行しない — pnpm に慣れたレビュアーが差分を読めるようにするため。
-- CI の依存インストールは `endevco/aube-action@v1`
-  (`.github/actions/setup-frontend/action.yml`)。
-- Docker イメージは npm で aube をグローバル導入してから `aube install`。
-- `package.json` から呼ぶスクリプトは `aubr <script>` の形。
+ロックファイルは `pnpm-lock.yaml` のまま使い、`aube-lock.yaml` へは移さない。aube がその場で
+読み書きするので、pnpm に慣れたレビュアーが差分を読める。
 
 ## References
 
