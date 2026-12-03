@@ -1,6 +1,6 @@
 ---
 name: ddd-application-layer
-description: アプリケーション層(ユースケース)の設計指針。usecase / application service を設計・レビューするとき、ビジネスロジックが usecase に溜まってきたとき、依存をどこで組み立てるか決めるとき、テストや開発で本番のアダプタを動かしたくないとき、view や serializer から何を呼ぶか決めるときに使う。
+description: アプリケーション層(ユースケース / application service)の設計指針。usecase を設計・レビューするとき、ビジネスロジックが usecase に溜まってきたとき、依存性注入と composition root で依存をどこで組み立てるか決めるとき、トランザクション境界を決めるとき、テストや開発で本番のアダプタを動かしたくないとき、view や serializer から何を呼ぶか決めるときに使う。境界を引くかどうかは clean-architecture-boundaries、一覧・検索の読み取りは ddd-read-model-cqrs を使う。
 ---
 
 # DDD: アプリケーション層 (Application Layer / Use Cases)

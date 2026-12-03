@@ -1,6 +1,6 @@
 ---
 name: ddd-django-pitfalls
-description: Django で DDD をやるときに層を壊す固有の落とし穴。Django プロジェクトで DDD を実践するとき、モデルやシグナルにロジックが漏れているとき、トランザクションやバリデーションの挙動で悩むときに使う。
+description: Django で DDD をやるときに層を壊す固有の落とし穴(signals、save() のオーバーライド、Manager へのロジック、遅延読み込み、migration とのずれ)。Django プロジェクトで DDD を実践するとき、モデルやシグナルにロジックが漏れているとき、トランザクションやバリデーションの挙動で悩むときに使う。signals の代わりに集約の外へ伝える経路は ddd-domain-events を使う。
 ---
 
 # DDD: Django 固有の落とし穴 (Django Pitfalls)

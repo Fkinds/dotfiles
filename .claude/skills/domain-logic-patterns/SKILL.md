@@ -1,6 +1,6 @@
 ---
 name: domain-logic-patterns
-description: 業務ロジックをどの形で書くか(トランザクションスクリプト / テーブルモジュール / ドメインモデル)を選ぶ指針。新しい機能やアプリの設計を始めるとき、DDD を入れるべきか迷うとき、CRUD で足りるか判断するとき、view や service 関数に同じ if が増えてきたとき、Django モデルにロジックを持たせるか分離するか決めるときに使う。
+description: 業務ロジックをどの形で書くか(トランザクションスクリプト / テーブルモジュール / ドメインモデル)を選ぶ指針。新しい機能やアプリの設計を始めるとき、DDD を入れるべきか迷うとき、CRUD で足りるか判断するとき、view や service 関数に同じ if が増えてきたとき、Django モデルにロジックを持たせるか分離するか決めるとき、Service Layer を置くか決めるときに使う。DB との対応づけ(Active Record / Data Mapper)は data-source-patterns、既存コードの移行は ddd-legacy-refactoring を使う。
 ---
 
 # 業務ロジックの組み立て方 (Domain Logic Patterns)

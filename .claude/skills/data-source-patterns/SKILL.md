@@ -1,6 +1,6 @@
 ---
 name: data-source-patterns
-description: DB を読み書きするコード(データソース層)の形を選び、オブジェクトとテーブルを対応づける指針。Django モデルをそのままドメインとして使うか(Active Record)、ドメインオブジェクトと分けてリポジトリで変換するか(Data Mapper)決めるとき、ORM の呼び出しが view や serializer に散らばってきたとき、値オブジェクトや子の集まり・状態ごとの型をテーブルにどう保存するか迷うとき、admin や ModelSerializer がドメインの規則を素通りしていないか確かめるときに使う。
+description: DB を読み書きするコード(データソース層)の形を選び、オブジェクトとテーブルを対応づける指針。Django モデルをそのままドメインとして使うか(Active Record)、ドメインオブジェクトと分けてリポジトリで変換するか(Data Mapper)決めるとき、ORM の呼び出しが view や serializer に散らばってきたとき、値オブジェクトや子の集まり・状態ごとの型をテーブルにどう保存するか迷うとき、admin や ModelSerializer がドメインの規則を素通りしていないか確かめるときに使う。業務ロジックの形は domain-logic-patterns を使う。
 ---
 
 # データソース層の設計 (Data Source Patterns)

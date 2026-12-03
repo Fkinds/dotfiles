@@ -1,6 +1,6 @@
 ---
 name: ddd-long-running-process
-description: 複数のトランザクションにまたがる業務プロセスの進行と復旧を設計する。1 つの出来事で完結せず外部システムの応答を待つとき、イベントハンドラが数珠つなぎになって全体像を追えなくなったとき、worker が落ちても続きから再開させたいとき、inbox・補償・期限切れ・手動復旧を扱うとき、Saga や Process Manager を置くか決めるときに使う。
+description: 複数のトランザクションにまたがる業務プロセスの進行と復旧を設計する。1 つの出来事で完結せず外部システムの応答を待つとき、イベントハンドラが数珠つなぎになって全体像を追えなくなったとき、worker が落ちても続きから再開させたいとき、inbox・補償・期限切れ・手動復旧を扱うとき、Saga や Process Manager を置くか決めるときに使う。サービスや DB をまたぐ一貫性の方式選び(2PC かサーガか)は distributed-transaction-strategy を使う。
 ---
 
 # DDD: 長期実行プロセス (Saga / Process Manager)

@@ -1,6 +1,6 @@
 ---
 name: ddd-testing-strategy
-description: DDD の層ごとのテスト方針。ドメイン層・usecase のテストを書く/レビューするとき、テストに DB やモックが必要になってきたとき、実装を変えるたびにテストが壊れるとき、何をどの層でテストするか決めるときに使う。
+description: DDD の層ごとのテスト方針(ドメインは入出力だけ、usecase は in-memory フェイク、リポジトリは実 DB、テストデータビルダー)。ドメイン層・usecase のテストを書く/レビューするとき、テストに DB やモックが必要になってきたとき、実装を変えるたびにテストが壊れるとき、何をどの層でテストするか決めるときに使う。テストケースの導き方は test-design-techniques、実行の仕組みは test-harness を使う。
 ---
 
 # DDD: テスト戦略 (Testing Strategy)

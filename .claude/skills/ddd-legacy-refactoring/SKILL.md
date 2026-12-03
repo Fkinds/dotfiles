@@ -1,6 +1,6 @@
 ---
 name: ddd-legacy-refactoring
-description: 既存の CRUD コードを DDD へ段階的に移行する手順。既存コードを DDD に寄せたいとき、Django モデルにロジックが溜まっているとき、XxxService が肥大化しているとき、エンティティを切り出したいときに使う。
+description: 既存の CRUD コードを DDD へ段階的に移行する手順(テストで囲う、値オブジェクトから始める、新旧を共存させる、どこで止めるか)。既存コードを DDD に寄せたいとき、Django モデルにロジックが溜まっているとき、XxxService が肥大化しているとき、エンティティを切り出したいときに使う。新しく作る機能で DDD を入れるかどうかは domain-logic-patterns を使う。
 ---
 
 # DDD: 既存コードのリファクタリング (Legacy → DDD)

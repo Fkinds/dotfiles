@@ -1,6 +1,6 @@
 ---
 name: ddd-domain-object-completeness
-description: ドメインオブジェクト(エンティティ・値オブジェクト・集約)を常に完全かつ妥当な状態に保つための設計指針。ドメイン層を設計・レビューするとき、あるいは不変条件・バリデーション・ドメインの振る舞いの置き場所に迷ったときに使う。前提は Python 標準ライブラリの dataclasses。
+description: ドメインオブジェクト(エンティティ・値オブジェクト・集約)を常に完全かつ妥当な状態に保つ(Always-Valid)ための設計指針。ドメイン層を設計・レビューするとき、不変条件・バリデーション・ドメインの振る舞いの置き場所に迷ったとき、ドメインモデル貧血症(Anemic Domain Model)を直すときに使う。前提は Python 標準ライブラリの dataclasses。コンストラクタの書き方は class-purity、状態とフラグは ddd-state-transition を使う。
 ---
 
 # DDD: ドメインオブジェクトの完全性 (Domain Object Completeness)
