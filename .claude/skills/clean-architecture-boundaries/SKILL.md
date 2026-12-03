@@ -1,6 +1,6 @@
 ---
 name: clean-architecture-boundaries
-description: アーキテクチャの境界を引くかどうかと、引くときの作り方。層を増やすか迷うとき、Presenter や出力ポートを導入すべきか判断するとき、抽象が多すぎて追えないとき、view のテストが書けないときに使う。
+description: アーキテクチャの境界を引くかどうかと、引くときの強度と作り方。ヘキサゴナル(ポートとアダプタ)やオニオンも対象。層を増やすか迷うとき、Presenter や出力ポートを導入すべきか判断するとき、抽象が多すぎて追えないとき、view のテストが書けないとき、Django / DRF でどこまで境界を厳しくするか決めるときに使う。usecase の中身と依存の組み立ては ddd-application-layer、モジュール間の依存は component-design を使う。
 ---
 
 # アーキテクチャの境界 (Boundaries)
