@@ -4,7 +4,6 @@
 `Money` / `Currency` は [ddd-modeling-primitives](../ddd-modeling-primitives/SKILL.md)、
 状態ごとの型は [ddd-state-transition](../ddd-state-transition/SKILL.md) の定義を前提にする。
 
----
 
 ## 1. 値オブジェクトを列に展開する
 
@@ -61,15 +60,14 @@ class Meta:
 
 `condition=` は Django 5.1 以降の引数名。それより前は `check=`。
 
----
 
 ## 2. JSON 列に入れる
 
-選ぶ条件: **中身で検索・集計しない**、**丸ごと読み書きする**、**形が変わりやすい**。
+選ぶ条件: 中身で検索・集計しない、丸ごと読み書きする、形が変わりやすい。
 例: 通知の受け取り設定、画面の表示設定。
 
-中身の形を変えても migration には現れないので、**形のバージョンを JSON の中に持たせ、
-復元側で古い形を読み替える。**
+中身の形を変えても migration には現れないので、形のバージョンを JSON の中に持たせ、
+復元側で古い形を読み替える。
 
 ```python
 def _prefs_to_json(prefs: NotificationPreferences) -> dict:
@@ -94,7 +92,6 @@ def _prefs_from_json(raw: dict) -> NotificationPreferences:
 - 書き込みは常に最新の形。古い形は読むときだけ受け入れる。
 - 中身で絞り込みたくなったら、その要素は列に出す時期。
 
----
 
 ## 3. 子の集まりを保存する
 
@@ -130,16 +127,15 @@ def _save_lines(self, order_pk: int, lines: tuple[OrderLine, ...]) -> None:
         )
 ```
 
-- 子の同一性は**親の中で一意なキー**(`line_no`)で取る。DB の自動採番の ID を
+- 子の同一性は親の中で一意なキー(`line_no`)で取る。DB の自動採番の ID を
   ドメインに持ち込まない。
 - `(order_id, line_no)` に一意制約を付ける。
 
----
 
 ## 4. 状態ごとの型を 1 テーブルに対応づける
 
 ドメインでは状態ごとに型が分かれていても、テーブルは 1 つにして状態の列で区別する。
-状態ごとの列は NULL 許容にし、**どの状態でどの列が埋まるか**を DB の制約で守る。
+状態ごとの列は NULL 許容にし、どの状態でどの列が埋まるかを DB の制約で守る。
 
 ```python
 class ApplicationModel(models.Model):

@@ -1,9 +1,8 @@
 # トランザクションの port
 
 [SKILL.md](SKILL.md) 第 3 節の詳細。トランザクションの境界を port にすると決めたときに読む。
-port が持つのは**境界と `on_commit` だけ**で、リポジトリは持たない(理由は SKILL.md 第 3 節)。
+port が持つのは境界と `on_commit` だけで、リポジトリは持たない(理由は SKILL.md 第 3 節)。
 
----
 
 ## 1. port — usecase の層に置く
 
@@ -24,14 +23,13 @@ class Transaction(Protocol):
         ...
 ```
 
-- **usecase の層に置く。** ドメイン層はトランザクションを知らない
+- usecase の層に置く。ドメイン層はトランザクションを知らない
   ([ddd-application-layer](../ddd-application-layer/SKILL.md) 第 3 節)。
 - port にしたら、usecase の層の禁止 import に `django` を足せる
   ([layer-enforcement.md](../ddd-application-layer/layer-enforcement.md))。
 - 名前は既存のコードに合わせる。ddd-domain-events などの例にある
   `transaction_manager()` も同じ役割の port を指す。
 
----
 
 ## 2. Django の実装 — インフラ層に置く
 
@@ -51,7 +49,7 @@ class DjangoTransaction:
         transaction.on_commit(callback, using=self._using, robust=True)
 ```
 
-- **`durable=True`** で入れ子を実行時に見つける(SKILL.md 第 3 節)。
+- `durable=True` で入れ子を実行時に見つける(SKILL.md 第 3 節)。
 - **`robust=True`**(Django 4.2 以降)を付ける。付けないと、確定後のコールバックが例外を
   出したとき、その例外が `atomic` を抜けるところから usecase の呼び出し元まで届く。
   DB は確定済みなのに失敗の応答が返り、クライアントが再送すると二重に処理される。
@@ -89,7 +87,6 @@ def build_confirm_order() -> ConfirmOrder:
 - コールバックに `lambda: self._bus.publish(event)` と書くと、ループの最後の `event` が
   全部のコールバックに渡る。`partial` か、既定引数で値を固定する。
 
----
 
 ## 3. テスト用のフェイク
 
