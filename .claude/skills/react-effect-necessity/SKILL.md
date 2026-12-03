@@ -5,11 +5,11 @@ description: その useEffect が本当に要るかを判断する決定木(Reac
 
 # React: その useEffect は要らない
 
-**Effect を書く前に、必ずこの木を通す。** 出典は
+Effect を書く前に、この木を通す。出典は
 [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)。
 
-各分岐の**実装の詳細は書かない** — 外部スキル `react-best-practices` が持っている。
-ここが持つのは**入口の判断**と、外部にない 2 つの分岐だけ。
+各分岐の実装の詳細は外部スキル `react-best-practices` が持っている。ここが持つのは入口の
+判断と、外部スキルにない 2 つの分岐だけ。
 
 ## 決定木
 
@@ -38,93 +38,50 @@ description: その useEffect が本当に要るかを判断する決定木(Reac
         → useSyncExternalStore
 ```
 
-## 分岐ごとの行き先
-
 | 分岐 | 対処 | 詳細 |
 | --- | --- | --- |
 | データ変換 | レンダリング中に計算 | `react-best-practices` の `rerender-derived-state-no-effect` / `rerender-derived-state` |
 | ユーザー操作 | イベントハンドラ | 同 `rerender-move-effect-to-event` |
 | 重い計算 | `useMemo` | 同 `rerender-memo` / `rerender-simple-expression-in-memo` |
-| **state のリセット** | **`key`** | **下記**(外部スキルにない) |
-| **外部ストア購読** | **`useSyncExternalStore`** | **下記**(外部スキルにない) |
+| state のリセット | `key` | 下記(外部スキルにない) |
+| 外部ストアの購読 | `useSyncExternalStore` | 下記(外部スキルにない) |
 
 ## props が変わったら state をリセットする → `key`
 
-Effect で「props が変わったら setState する」と、**一度古い値で描画してから再描画**される。
-一拍遅れて見えるのはこれ。
+Effect で「props が変わったら setState する」と、古い値で一度描画してから再描画される。
+state が一拍遅れて見えるのはこれ。
 
-```jsx
-// NG: 描画 → Effect → 再描画。userId が変わった直後は前のユーザーの comment が出る
-function Profile({ userId }) {
-  const [comment, setComment] = useState('');
-  useEffect(() => { setComment(''); }, [userId]);
-
-// OK: key が変わるとコンポーネントが作り直され、state は初期値から始まる
-function ProfilePage({ userId }) {
-  return <Profile key={userId} userId={userId} />;
-}
-function Profile({ userId }) {
-  const [comment, setComment] = useState('');   // userId ごとに独立
-```
-
-- **リセットしたい state を持つコンポーネントの親で `key` を渡す。** 自分自身に
-  `key` は付けられない。
-- **一部の state だけ調整したい**場合は、レンダリング中に `setState` を呼ぶ形もある
-  (React が再帰的に即再描画するので Effect より速い)。ただし読みにくいので、
-  まず `key` で作り直せないかを先に検討する。
+- リセットしたい state を持つコンポーネントの親で、`<Profile key={userId} userId={userId} />` の
+  ように `key` を渡す。コンポーネントは自分自身に `key` を付けられない。
+- 一部の state だけを調整したいなら、レンダリング中に `setState` を呼ぶ形もある(Effect より
+  速い)。ただし読みにくいので、まず `key` で作り直せないかを考える。
 
 ## 外部ストアを購読する → `useSyncExternalStore`
 
-`window` のイベントや外部ライブラリのストアを Effect で購読して state に写すと、
-**Concurrent Rendering で表示が裂ける**(tearing)。専用のフックがある。
+`window` のイベントや外部ライブラリのストアを Effect で購読して state に写すと、Concurrent
+Rendering で表示が裂ける(tearing)。`useSyncExternalStore(subscribe, getSnapshot,
+getServerSnapshot)` を使う。
 
-```jsx
-// NG: 購読して state に写す
-const [isOnline, setIsOnline] = useState(true);
-useEffect(() => {
-  const on = () => setIsOnline(true), off = () => setIsOnline(false);
-  window.addEventListener('online', on);
-  window.addEventListener('offline', off);
-  return () => { /* ... */ };
-}, []);
-
-// OK
-const isOnline = useSyncExternalStore(
-  (cb) => {                                    // 購読。戻り値は解除関数
-    window.addEventListener('online', cb);
-    window.addEventListener('offline', cb);
-    return () => {
-      window.removeEventListener('online', cb);
-      window.removeEventListener('offline', cb);
-    };
-  },
-  () => navigator.onLine,                      // クライアントでの現在値
-  () => true,                                  // サーバでの値(SSR 時)
-);
-```
-
-**第 3 引数を省略すると SSR で落ちる。** サーバには `navigator` がない。
+- `subscribe` は解除関数を返す。
+- SSR するなら第 3 引数の `getServerSnapshot` を渡す。省略するとサーバー側で落ちる
+  (サーバーには `navigator` などがない)。
 
 ## Effect を使ってよい場合
 
-「外界と繋ぐ」ものだけ。判断に迷ったら **「React を消してもこの処理は要るか」** を問う。
-要るなら外部システムとの同期。
-
-- DOM を直接操作する(フォーカス、スクロール位置、measure)
-- `window` / `document` のイベント購読(ただし上記の `useSyncExternalStore` を先に検討)
-- タイマー、`setInterval`
-- WebSocket、EventSource の接続
-- サードパーティ製ウィジェットの初期化と破棄
-- アナリティクスの送信(**ページ表示**に対して。ボタン押下ならイベントハンドラ)
+外界と繋ぐものだけ。判断に迷ったら「React を消してもこの処理は要るか」を問い、要るなら外部
+システムとの同期とみなす。DOM の直接操作(フォーカス、スクロール位置、計測)、タイマー、
+WebSocket / EventSource の接続、サードパーティ製ウィジェットの初期化と破棄、ページ表示に
+対するアナリティクスの送信がこれに当たる。`window` / `document` のイベント購読は、先に
+`useSyncExternalStore` を検討する。ボタン押下に対する送信はイベントハンドラに書く。
 
 データ取得は Effect でも書けるが、競合状態・キャンセル・キャッシュを自前で扱うことになる。
-フレームワークの仕組み(Server Components、ルーターの loader、TanStack Query 等)がある
-なら**そちらを使う**。
+フレームワークの仕組み(Server Components、ルーターの loader、TanStack Query など)があれば、
+そちらを使う。
 
 ## 疑わしい Effect を洗い出す
 
-`useEffect` の中で `setState` を呼んでいるものは、**ほぼ上の 5 分岐のどれか**。
-まず候補を機械的に集めてから、1 つずつ木に通す。
+`useEffect` の中で `setState` を呼んでいるものは、ほとんどが上の 5 分岐のどれかに当たる。
+候補を機械的に集めてから、1 つずつ木に通す。
 
 ```bash
 # useEffect の中で set* を呼んでいる箇所(複数行にまたがるので -U)
@@ -135,5 +92,5 @@ rg -U --type ts 'useEffect\(\s*\(\)\s*=>\s*\{[^}]*\bset[A-Z]\w*\(' src/ -n
 rg -U --type ts 'useEffect\([\s\S]*?\},\s*\[[^\]]+\]\)' src/ -c
 ```
 
-**これは候補を挙げるだけで、判定はしない。** 外部システムとの同期でも `setState` は
-呼ぶ(接続状態を state に持つなど)。木に通すのは人(または Claude)の仕事。
+これは候補を挙げるだけで、判定はしない。外部システムとの同期でも、接続状態を state に
+持つときなどは `setState` を呼ぶ。
