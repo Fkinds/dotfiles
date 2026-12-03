@@ -1,6 +1,6 @@
 ---
 name: agent-review
-description: サブエージェント定義(`.claude/agents/*.md`)をレビューする。既存の定義や、委譲の条件・結果を見直すときに使う。
+description: サブエージェント定義(`.claude/agents/*.md`)を点検する。既存の定義や、委譲の条件・ツールの絞り方・報告の形を見直すとき、エージェントの定義を編集したあとに使う。新規作成は agent-authoring、スキルの点検は skill-review を使う。
 allowed-tools:
   - Bash(ls *)
   - Bash(grep *)

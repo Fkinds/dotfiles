@@ -1,6 +1,6 @@
 ---
 name: skill-review
-description: 既存の `SKILL.md` をレビューする。起動条件や構成を見直すときに使う。
+description: 既存の `SKILL.md` を点検し、直す箇所を行・理由・修正案の組で挙げる。「スキルを見直して」「description を直したい」と言われたとき、スキルが起動しない・起動しすぎるとき、SKILL.md を編集したあとに使う。新規作成は skill-authoring、分割の判断は skill-scoping、サブエージェント定義の点検は agent-review を使う。
 allowed-tools:
   - Bash(git diff *)
 ---

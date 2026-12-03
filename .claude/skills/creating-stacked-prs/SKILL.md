@@ -1,6 +1,6 @@
 ---
 name: creating-stacked-prs
-description: スタック PR をこの環境のルールで作るための上乗せ指針。gh stack submit で PR を作るとき、スタックの PR を ready for review にするとき、スタックの PR にタイトルや本文を入れるときに使う。gh-stack のコマンド自体は公式スキルに委ねる。
+description: スタック PR をこの環境のルールで作るための上乗せ指針。gh stack submit で PR を作るとき、スタックの PR を ready for review にするとき、スタックの PR にタイトルや本文を入れるときに使う。gh-stack のコマンド自体は公式の gh-stack スキル、PR の分け方の計画は micro-pr を使う。
 allowed-tools:
   - Bash(gh *)
   - Bash(jq *)

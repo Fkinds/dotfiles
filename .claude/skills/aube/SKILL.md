@@ -1,10 +1,6 @@
 ---
 name: aube
-description: |
-  Use when working with the Node.js package manager `aube` (replaces pnpm/npm/yarn).
-  Triggers: invocation of `aube`, `aubr`, `aubx`; presence of `aube-lock.yaml`; user mentions "aube"
-  or migrating from pnpm/npm/yarn to aube; editing Dockerfiles, CI workflows, or scripts that install
-  Node dependencies in this project. Skip for repos using pnpm/npm/yarn directly with no aube intent.
+description: Node.js のパッケージマネージャ aube(pnpm / npm / yarn の置き換え)の運用ルール。aube・aubr・aubx を実行するとき、aube-lock.yaml があるリポジトリで作業するとき、pnpm / npm / yarn から aube へ移行するとき、Node の依存を入れる Dockerfile・CI・スクリプトを編集するときに使う。aube を使わない pnpm / npm / yarn のリポジトリには使わない。
 ---
 
 # aube — 運用ルール

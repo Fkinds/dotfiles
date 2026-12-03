@@ -1,6 +1,6 @@
 ---
 name: micro-pr
-description: 変更を、差分のあるファイルだけでレビューが完結する小さな PR(Micro PR)に分ける計画を立て、ブランチとコミットに分割する。1 PR は 300〜500 行で、Clean Architecture や FSD のレイヤーごと、かつクラスかモジュールの中で閉じる単位で切り、内側の層から積む。実装を始める前に PR の分け方を決めるとき、差分が 500 行を超えそうなとき、「PR を分けて」「PR が大きい」「スタック PR にして」「コミットを分けて」と言われたときに使う。
+description: 変更を、差分のあるファイルだけでレビューが完結する小さな PR(Micro PR)に分ける計画を立て、ブランチとコミットに分割する。1 PR は 300〜500 行で、Clean Architecture や FSD のレイヤーごと、かつクラスかモジュールの中で閉じる単位で切り、内側の層から積む。実装を始める前に PR の分け方を決めるとき、差分が 500 行を超えそうなとき、「PR を分けて」「PR が大きい」「スタック PR にして」「コミットを分けて」と言われたときに使う。分けた PR を gh stack で出す段は creating-stacked-prs を使う。
 allowed-tools:
   - Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/count_pr_lines.py *)
 ---

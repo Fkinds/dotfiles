@@ -1,6 +1,6 @@
 ---
 name: agent-authoring
-description: サブエージェント定義(`.claude/agents/*.md`)を作成する。繰り返し行う調査・点検を委譲したいときに使う。
+description: サブエージェント定義(`.claude/agents/*.md`)を作成する。繰り返し行う調査・点検を委譲したいとき、「エージェントを作って」と言われたとき、スキルにするかサブエージェントにするか迷うときに使う。既存の定義の点検は agent-review、スキルの作成は skill-authoring を使う。
 allowed-tools:
   - Write
   - Edit

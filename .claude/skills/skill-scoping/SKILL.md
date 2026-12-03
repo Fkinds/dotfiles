@@ -1,6 +1,6 @@
 ---
 name: skill-scoping
-description: スキルの粒度を決める。スキルを分割・統合するときや、`SKILL.md` の詳細を補助ファイルへ移すときに使う。
+description: スキルの粒度を決める(1 スキル = 1 ワークフロー、段階的開示の 3 層)。スキルを分割・統合するとき、`SKILL.md` の詳細を補助ファイルへ移すときに使う。新規作成の手順は skill-authoring、既存スキルの点検は skill-review を使う。
 ---
 
 # skill-scoping

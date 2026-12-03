@@ -1,6 +1,6 @@
 ---
 name: skill-authoring
-description: 新しい `SKILL.md` を作成する。スキルやスラッシュコマンドを追加するとき、繰り返し使う手順をスキルにまとめるときに使う。
+description: 新しい `SKILL.md` を作成する。スキルやスラッシュコマンドを追加するとき、「スキルにして」「スキルを作って」と言われたとき、繰り返し使う手順をスキルにまとめるときに使う。既存スキルの点検は skill-review、分割の判断は skill-scoping、サブエージェント定義の作成は agent-authoring を使う。
 allowed-tools:
   - Write
   - Edit
