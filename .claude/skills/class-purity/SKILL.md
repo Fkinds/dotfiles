@@ -190,7 +190,7 @@ class IssueInvoice:
 | **分からない**(取れなかった、計算前) | 外部 API から取れなかった値 | 使わない。取れなかったことを境界で扱う([operation-result-design](../operation-result-design/SKILL.md)) |
 
 ```python
-# NG: 発送前と発送後が 1 つの型に同居している
+# NG: 発送前と発送後が 1 つの型に同居している。状態のフィールドも、対応の検証も無い
 @dataclass(kw_only=True)
 class Shipment:
     order_id: OrderId
@@ -212,7 +212,22 @@ class Shipment:
 **二段階初期化も同じスメル。** `X()` のあとに `setup()` / `load()` / `init()` を呼ばないと使えないなら、
 準備前のオブジェクトが観測できる。構築に要る値は、コンストラクタで受け取る。
 
-状態ごとの付随データが増えてきたときの型の分け方は [ddd-state-transition](../ddd-state-transition/SKILL.md)。
+**状態で意味が決まる `None` は「無い」に入る。** 状態を表すフィールドがあり、`__post_init__` で状態と
+`None` の対応を検証しているなら、その `None` は「まだ」ではなく「その状態では無い」。
+
+```python
+@dataclass(frozen=True, kw_only=True)
+class Application:
+    status: ApplicationStatus
+    approved_at: datetime | None   # 承認済みのときだけある
+
+    def __post_init__(self) -> None:
+        if (self.status is ApplicationStatus.APPROVED) != (self.approved_at is not None):
+            raise ValueError("approved_at は承認済みのときだけある")
+```
+
+こうした `None` が 1〜2 個ならこのままでよい。状態ごとの付随データが 3 個以上になったら、型を分ける
+([ddd-state-transition](../ddd-state-transition/SKILL.md))。
 
 ---
 
@@ -277,7 +292,7 @@ def build(self) -> Invoice:
 | アンチパターン | 今のコスト |
 | --- | --- |
 | `__post_init__` の `if` が代入で終わる | 渡した値が捨てられる。復元で値がずれる |
-| `__post_init__` で `object.__setattr__` を多用する | 同上 |
+| `__post_init__` で `object.__setattr__` を使う | 同上 |
 | メソッドの中で `date.today()` / `settings` を読む | テストに日付の固定や設定の差し替えが要る |
 | `default_factory` で現在時刻を入れる | 同上。結果が構築した時刻で変わる |
 | 「後で埋める」`None` フィールド | 使う側すべてに `None` チェックが要る |
@@ -295,7 +310,7 @@ def build(self) -> Invoice:
 - [ ] `__post_init__` の `if` は `raise` で終わる。代入で終わる分岐が無い
 - [ ] コンストラクタに渡した値が、そのままフィールドの値になる
 - [ ] コンストラクタもメソッドも、現在時刻・乱数・設定・環境変数・I/O を読まない。要るなら引数で受け取る
-- [ ] `None` は「無い」が業務上の意味を持つときだけ。「まだ」「分からない」に使っていない
+- [ ] `None` は「無い」が業務上の意味を持つときだけ。「まだ」「分からない」に使っていない。状態で決まる `None` は、状態との対応を `__post_init__` で検証している
 - [ ] 構築後に呼ばないと使えないメソッド(`setup` / `load` / `init`)が無い
 - [ ] プライベートメソッドが `self` に書き、別のメソッドがそれを読む形になっていない
 - [ ] テストしたいプライベートメソッドは、値オブジェクトかモジュール関数に出した

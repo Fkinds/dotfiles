@@ -53,7 +53,7 @@ email = Email(value="a@example.com")
 # email.validate()
 ```
 
-> 検証だけでなく派生値のセットが必要な場合、frozen インスタンスへの通常の代入はできない。`object.__setattr__(self, "field", value)` を `__post_init__` 内で使う(多用は設計の見直しサイン)。
+> 派生値は `__post_init__` でセットせず、生成側(業務上の名前を付けた `classmethod`)で計算してコンストラクタに渡す。`__post_init__` で `object.__setattr__` を使いたくなったら、コンストラクタが値を決めているサイン([class-purity](../class-purity/SKILL.md) の §3)。
 
 ---
 
