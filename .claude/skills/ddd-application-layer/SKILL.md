@@ -142,7 +142,7 @@ class CancelOrderOutput:
 ## 6. エラーはアプリケーション層で分類し、インターフェース層で変換する
 
 ```text
-ドメイン例外 (ValueError / 不変条件違反)  → 422 Unprocessable Entity
+ドメイン例外 (ValueError / 不変条件違反)  → 422 Unprocessable Content
 アプリケーション例外 (NotFound)           → 404 Not Found
 認可失敗 (PermissionDenied)               → 403 Forbidden
 競合 (楽観ロック失敗)                     → 409 Conflict
