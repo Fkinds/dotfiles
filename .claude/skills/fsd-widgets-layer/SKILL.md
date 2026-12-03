@@ -52,8 +52,8 @@ widgets は任意のレイヤーで、無いまま運用しているプロジェ
 | ルート単位のレイアウト枠 | ルーティング側のレイアウト、または `app/` |
 | 全ページ共通の外枠(ヘッダー、サイドバー) | `widgets/` に置き、`app` かレイアウトから使う |
 
-迷ったら `pages/<page>/ui/` に置く。2 つ目の利用者が現れたときに `widgets/` へ引き上げるのは、
-import 元が 1 か所なので容易。
+迷ったら `pages/<page>/ui/` に置く。2 つ目の利用者が現れたときに `widgets/` へ下ろすのは、
+import 元が 1 か所なので容易([fsd-layers](../fsd-layers/SKILL.md) の pages first)。
 
 ## 4. widget 同士は参照しない
 

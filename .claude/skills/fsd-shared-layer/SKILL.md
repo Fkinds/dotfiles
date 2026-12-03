@@ -78,7 +78,9 @@ import してよい。
 - 認証トークンの付与とリフレッシュもここに置き、呼び出し側に漏らさない。
 - 型生成物(OpenAPI / RPC クライアントの型)の取り込み先もここ。生成物は編集しない。次の
   生成で消える。
-- `QueryClient` のインスタンスは `shared/api` で生成し、Provider として配るのは `app`。
+- `QueryClient` はここで生成しない。生成も Provider も `app`([fsd-app-layer](../fsd-app-layer/SKILL.md))。
+  401 でキャッシュを消すように、API クライアントからキャッシュを触る必要があるなら、
+  クライアントはコールバックを受け取り、`app` がそれを渡す。
 
 ## 5. `shared/lib` — ユーティリティ
 
