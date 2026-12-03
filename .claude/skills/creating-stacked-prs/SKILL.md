@@ -8,35 +8,35 @@ allowed-tools:
 
 # スタック PR の運用ルール
 
-**コマンドの使い方は公式スキル `gh-stack` にある**(`gh skill install github/gh-stack`)。
+コマンドの使い方は公式スキル `gh-stack` にある(`gh skill install github/gh-stack`)。
 init / add / submit / rebase / sync / merge の詳細、非対話フラグ、レイヤ設計は
-そちらに従う。**ここはその上に乗せる、この環境固有のルールだけ。**
+そちらに従う。ここはその上に乗せる、この環境固有のルールだけ。
 
 対象は `gh stack submit` で PR を作るとき。単発の PR には関係しない。
 
-**どう分けるか(PR の単位、行数、積む順序)は [micro-pr](../micro-pr/SKILL.md)。**
+どう分けるか(PR の単位、行数、積む順序)は [micro-pr](../micro-pr/SKILL.md)。
 ここは分け終えたあとの出し方だけを扱う。
 
 ---
 
 ## 1. draft のまま作る
 
-`gh stack submit` に `--draft` フラグは**ない**(v0.1.0)。代わりに:
+`gh stack submit` に `--draft` フラグはない(v0.1.0)。代わりに次のようにする。
 
 ```bash
 gh stack submit --auto        # 新規 PR は draft で作られる
 ```
 
-- **`--open` を渡さない。** これは "Mark new and existing PRs as ready for review"。
-  付けると draft のルールを外れる。
-- 対話エディタでは新規 PR が既定で **ready** になる。`--auto` とは逆なので、
+- **`--open` を渡さない。** これは "Mark new and existing PRs as ready for review" で、
+  既存の PR まで ready にしてレビュー依頼が飛ぶ。
+- 対話エディタでは新規 PR が既定で ready になる。`--auto` とは逆なので、
   エディタを開かない(= 常に `--auto`)。
 
 ---
 
 ## 2. タイトルと本文を日本語にする
 
-`--auto` は**タイトルを自動生成する**(英語になりうる)。submit 後に直す。
+`--auto` はタイトルを自動生成する(英語になりうる)。submit 後に直す。
 
 ```bash
 gh stack view --json | jq -r '.branches[].pr.number'    # PR 番号を取る
@@ -54,8 +54,7 @@ EOF
 )"
 ```
 
-- **スタック全体の説明は一番下の PR に置く。** 上のレイヤは自分の差分だけを書く。
-  同じ説明を全 PR に貼らない。
+- スタック全体の説明は一番下の PR に置き、上のレイヤは自分の差分だけを書く。
 - レイヤ間の依存(「#12 の上に積んでいる」)は本文に書かなくてよい。
   GitHub のスタック表示が示す。
 
@@ -63,7 +62,7 @@ EOF
 
 ## 3. assignee を付ける
 
-`--assignee` フラグも**ない**。submit 後にまとめて付ける。
+`--assignee` フラグもない。submit 後にまとめて付ける。
 
 ```bash
 for n in $(gh stack view --json | jq -r '.branches[].pr.number'); do
@@ -80,21 +79,21 @@ gh pr ready <bottom-pr>     # 一番下から
 gh pr ready <next-pr>
 ```
 
-**base が draft のままだと、その上の PR はマージできない。** 上だけ ready に
+base が draft のままだと、その上の PR はマージできない。上だけ ready に
 しても進まない。
 
 - マージは `gh stack merge --yes`(`gh pr merge` はスタックで動かない — 公式スキル参照)。
-- **プロジェクト固有の条件**(ADR とコードの同期など)があれば、
-  ready にする前に**全レイヤ**で満たす。プロジェクト側のスキルに従う。
+- プロジェクト固有の条件(ADR とコードの同期など)があれば、
+  ready にする前に全レイヤで満たす。プロジェクト側のスキルに従う。
 
 ---
 
 ## チェックリスト
 
-- [ ] `gh stack submit --auto` で作り、**`--open` を渡していない**
+- [ ] `gh stack submit --auto` で作り、`--open` を渡していない
 - [ ] 全 PR が draft になっている
-- [ ] タイトルと本文が**日本語**(自動生成のまま放置していない)
-- [ ] スタック全体の説明が**一番下の PR**にあり、上は差分だけ
-- [ ] 全 PR に **assignee @me** が付いている
-- [ ] ready にするのは**下から順**
-- [ ] プロジェクト固有のマージ条件を**全レイヤ**で満たした
+- [ ] タイトルと本文が日本語(自動生成のまま放置していない)
+- [ ] スタック全体の説明が一番下の PR にあり、上は差分だけ
+- [ ] 全 PR に assignee @me が付いている
+- [ ] ready にするのは下から順
+- [ ] プロジェクト固有のマージ条件を全レイヤで満たした

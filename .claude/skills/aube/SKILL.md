@@ -8,8 +8,8 @@ description: Node.js のパッケージマネージャ aube(pnpm / npm / yarn �
 aube は Node.js のパッケージマネージャ。既存の `pnpm-lock.yaml` / `yarn.lock` /
 `package-lock.json` をその場で読み書きするので、ロックファイル形式を変えずに導入できる。
 
-**コマンド一覧・インストール手順・設定項目の網羅は公式に委ねる**(末尾の References)。
-ここには、公式を読んでも分からない**この環境の決めごとと落とし穴**だけを置く。
+コマンド一覧・インストール手順・設定項目の網羅は公式に委ねる(末尾の References)。
+ここには、公式を読んでも分からないこの環境の決めごとと落とし穴だけを置く。
 
 ## 落とし穴: `aubr` は自動インストールする
 
@@ -24,11 +24,9 @@ aube install && aube run build
 aubr build
 ```
 
-`pnpm install && pnpm run X` を機械的に `aube install && aube run X` に置き換えない。
-
 ## セキュリティ設定
 
-`paranoid=true` が主要なゲートを一括で有効にする。**それでも覆われない項目**があるので、
+`paranoid=true` が主要なゲートを一括で有効にする。それでも覆われない項目があるので、
 この環境では以下も明示的に有効にする。
 
 | 設定 | 値 | なぜ paranoid だけでは足りないか |
@@ -72,7 +70,7 @@ aube approve-builds esbuild      # 個別に承認
 ```
 
 承認は `aube-workspace.yaml`(なければ `pnpm-workspace.yaml`)の `allowBuilds:` に書かれる。
-**このファイルをコミットする** — CI と他の開発者が同じ許可リストを使うため。
+このファイルをコミットする。CI と他の開発者が同じ許可リストを使うため。
 
 jail された build に個別の権限を足す場合も同じファイルに書く:
 
@@ -88,7 +86,7 @@ jailBuildPermissions:
 ## CI での固定
 
 - **`endevco/aube-action` は `@v1` ではなくコミット SHA で固定する。** タグは動く。
-- **`version:` も `latest` ではなく厳密なリリース**(例 `1.16.0`)を指定する。
+- `version:` も `latest` ではなく厳密なリリース(例 `1.16.0`)を指定する。
 - **Dockerfile で `@endevco/aube` をグローバル導入するときは非 root ユーザーで。**
   postinstall がプラットフォーム別バイナリを取りに行くため、root だとそのまま root で走る。
 
