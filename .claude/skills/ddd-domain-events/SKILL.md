@@ -213,7 +213,7 @@ relay は送信成功後に停止すると同じメッセージを再送する�
 Usecase 層に置いたトランザクションの port を指す。既にトランザクションの port があるなら、新しく
 Unit of Work を作る前にそれで足りるかを確認する
 ([unit-of-work-identity-map](../unit-of-work-identity-map/SKILL.md) 第 3 節)。`on_commit()` のような Django 固有のコールバックが
-必要な場合も、Usecase に直接 import せず同じ形で adapter の契約として公開する。
+必要な場合も、Usecase に直接 import せず同じ形で port として公開する。
 
 ## 6. 非同期ハンドラは冪等にする
 
@@ -242,28 +242,31 @@ domain/
 └── entities/order.py       # イベントを記録する
 usecases/
 ├── cancel_order.py          # 回収、保存、dispatch / outbox の調整
-├── adapters/
+├── ports/
 │   └── event_dispatcher.py  # dispatcher の port
 └── events/
     ├── handlers.py          # 内部ハンドラ
     └── mapper.py            # ドメインイベントから公開 DTO への変換
-interface/
-├── repositories/outbox.py # outbox リポジトリの実装
-└── serializers/events.py  # 公開 DTO から配送形式への変換
 infrastructure/
-├── tasks/publish_outbox.py # relay の定期実行と再試行の入口
-└── containers/events.py   # ハンドラ、リポジトリ、relay の DI
+├── repositories/outbox.py   # outbox リポジトリの実装
+├── serializers/events.py    # 公開 DTO から配送形式への変換
+├── tasks/publish_outbox.py  # relay の定期実行と再試行の入口
+└── factories.py             # composition root。ハンドラ、リポジトリ、relay を組み立てる
 ```
 
 - イベント定義はドメイン層(stdlib のみ)に置き、Django や Celery に依存させない。
 - `DomainEventDispatcher` の port は Usecase 層に置く。トランザクション、現在時刻、ID 採番
-  などの port と同じ場所(例では `usecases/adapters/`)に並べる。内部ハンドラと公開 DTO への
-  変換も Usecase 層に置く。
+  などの port と同じ `usecases/ports/` に並べる。内部ハンドラと公開 DTO への変換も
+  Usecase 層に置く。
 - リポジトリのインターフェースはドメイン層に置くことが多い
   ([ddd-aggregate-repository-boundary](../ddd-aggregate-repository-boundary/SKILL.md))が、
   dispatcher はドメイン層から呼ばないので Usecase 層の port でよい。
-- 配送形式へのシリアライズと outbox リポジトリの実装は interface 層に置く。outbox を配送する
-  task と DI は infrastructure 層に置き、ブローカーや外部 API の詳細を内側へ漏らさない。
+- outbox リポジトリの実装、配送形式へのシリアライズ、relay の task はすべて infrastructure
+  層に置く。relay は outbox リポジトリを import するので、同じ層に置かないと層の検査
+  ([ddd-application-layer](../ddd-application-layer/SKILL.md) の `layer-enforcement.md`)に
+  落ちる。ブローカーや外部 API の詳細は内側へ漏らさない。
+- 組み立ては `infrastructure/factories.py` のファクトリ関数で行う。DI コンテナは、それで
+  足りなくなってから([composition-root.md](../ddd-application-layer/composition-root.md))。
 
 ## 8. イベントを変更する
 

@@ -288,7 +288,7 @@ infrastructure/
 ├── repositories/                     # process / inbox / outbox の永続化
 ├── serializers/                      # 送受信メッセージと保存形式の変換
 ├── tasks/                            # 定期走査と再試行の入口
-└── containers/                       # ハンドラ、リポジトリ、relay の配線
+└── factories.py                      # composition root。ハンドラ、リポジトリ、relay の配線
 ```
 
 - 業務ルールを持つプロセスはドメイン層(stdlib のみ)に置き、Celery や Django ORM を
