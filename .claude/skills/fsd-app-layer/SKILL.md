@@ -1,6 +1,6 @@
 ---
 name: fsd-app-layer
-description: Feature-Sliced Design (FSD) の app レイヤーの設計指針。app にコードを置こうとしているとき、Provider やルーターの設定を書くとき、グローバルなエラー処理や初期化処理の置き場所に迷うときに使う。
+description: Feature-Sliced Design (FSD) の app レイヤーの設計指針。app にコードを置こうとしているとき、Provider やルーターの設定を書くとき、エントリーポイントや環境変数を扱うとき、グローバルなエラー処理(Error Boundary・Suspense)や初期化処理の置き場所に迷うときに使う。
 ---
 
 # FSD: app レイヤー

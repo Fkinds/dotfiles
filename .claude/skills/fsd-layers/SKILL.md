@@ -1,6 +1,6 @@
 ---
 name: fsd-layers
-description: Feature-Sliced Design (FSD) のレイヤー構成そのものを扱う。新しいコードをどのレイヤーに置くか迷ったとき、レイヤーをまたぐ import を書くとき、循環 import や逆流を直すとき、そもそも FSD を採用すべきか決めるとき、FSD を導入・レビューするときに使う。
+description: Feature-Sliced Design (FSD) のレイヤー構成そのもの(レイヤー・スライス・セグメント・Public API)を扱う。新しいコードをどのレイヤーに置くか迷ったとき、レイヤーをまたぐ import を書くとき、循環 import や逆流を直すとき、そもそも FSD を採用すべきか決めるとき、FSD を導入・レビューするときに使う。各レイヤーの中身は fsd-app-layer などレイヤー別のスキルを使う。
 ---
 
 # FSD: レイヤーとスライス (Layers)

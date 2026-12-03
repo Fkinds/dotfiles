@@ -1,6 +1,6 @@
 ---
 name: fsd-entities-layer
-description: Feature-Sliced Design (FSD) の entities レイヤーの設計指針。entities にコードを置こうとしているとき、ドメインの型やスキーマの置き場所に迷うとき、entity 同士が参照し合って cross-import になったとき、entity が肥大化してきたときに使う。
+description: Feature-Sliced Design (FSD) の entities レイヤーの設計指針。entities にコードを置こうとしているとき、ドメインの型やスキーマの置き場所に迷うとき、entity 同士が参照し合って cross-import になったとき(@x 記法)、entity が肥大化してきたときに使う。
 ---
 
 # FSD: entities レイヤー

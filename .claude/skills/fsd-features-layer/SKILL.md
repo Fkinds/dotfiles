@@ -1,6 +1,6 @@
 ---
 name: fsd-features-layer
-description: Feature-Sliced Design (FSD) の features レイヤーの設計指針。features にコードを置こうとしているとき、フォームや送信処理の置き場所に迷うとき、feature 同士が参照し合ったとき、feature が肥大化してきたときに使う。
+description: Feature-Sliced Design (FSD) の features レイヤーの設計指針。features にコードを置こうとしているとき、フォームや送信処理、更新系 API とキャッシュ無効化の置き場所に迷うとき、feature 同士が参照し合ったとき、feature が肥大化してきたときに使う。
 ---
 
 # FSD: features レイヤー

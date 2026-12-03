@@ -1,6 +1,6 @@
 ---
 name: react-effect-necessity
-description: その useEffect が本当に要るかを判断する決定木。useEffect を書こうとしているとき、Effect が増えて追えなくなったとき、state が一拍遅れて同期するとき、Effect が無限ループするとき、props の変更に合わせて state を作り直したいときに使う。
+description: その useEffect が本当に要るかを判断する決定木(React 公式の You Might Not Need an Effect に沿う)。useEffect を書こうとしているとき、Effect が増えて追えなくなったとき、state が一拍遅れて同期するとき、Effect が無限ループするとき、props の変更に合わせて state を作り直したいときに使う。
 ---
 
 # React: その useEffect は要らない
