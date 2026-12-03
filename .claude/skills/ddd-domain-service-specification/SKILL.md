@@ -223,7 +223,8 @@ class Order(Entity):
 ```
 
 - **まずは集約ルートの `classmethod`。** 独立したファクトリクラスは、生成に他の集約や
-  外部の値が必要な場合だけ。
+  外部の値が必要な場合だけ。`classmethod` に置いてよいのは純粋な生成だけ
+  ([class-purity](../class-purity/SKILL.md))。
 - **ファクトリも不変条件を迂回しない。** 最後は通常のコンストラクタを通る。
 - **リポジトリからの復元はファクトリの仕事ではない。** 復元も通常のコンストラクタを通す
   ([ddd-aggregate-repository-boundary](../ddd-aggregate-repository-boundary/SKILL.md))。

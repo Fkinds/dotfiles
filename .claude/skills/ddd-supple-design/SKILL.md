@@ -11,7 +11,8 @@ description: ドメインコードを変更に耐える書き味にする指針�
 前提は
 [ddd-domain-object-completeness](../ddd-domain-object-completeness/SKILL.md)
 (frozen な値オブジェクト、構築時バリデーション)。モデルの発見は
-[ddd-modeling-discovery](../ddd-modeling-discovery/SKILL.md)。
+[ddd-modeling-discovery](../ddd-modeling-discovery/SKILL.md)。コンストラクタ・`None`・
+プライベートメソッドの純粋性は [class-purity](../class-purity/SKILL.md)。
 
 **しなやかさは目的ではなく、深いモデルに到達したときの結果。** 形だけ真似ても効かない。
 「変更しようとしたら広範囲が壊れた」「引数の意味が読めない」といった**摩擦**が出た

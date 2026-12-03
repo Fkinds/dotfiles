@@ -19,6 +19,7 @@ description: ドメインオブジェクト(エンティティ・値オブジェ
 - ここで設計したもののテスト → [ddd-testing-strategy](../ddd-testing-strategy/SKILL.md)
 - 既存コードから移行する → [ddd-legacy-refactoring](../ddd-legacy-refactoring/SKILL.md)
 - 置き場所は正しいのに書きにくいと感じたら → [ddd-supple-design](../ddd-supple-design/SKILL.md)
+- 構築時に検証以外のことをしていないか(分岐、外部の読み込み、「まだ」の `None`) → [class-purity](../class-purity/SKILL.md)
 
 ---
 
