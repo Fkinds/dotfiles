@@ -79,6 +79,11 @@ LazyVim のスターターに、Claude Code と Python(uv)まわりを足した�
 | `<leader>g*` | fugitive による git 操作。`<leader>gc` はコミットメッセージを Claude が書く |
 | `<leader>mm` `<leader>mp` `<leader>mt` | markdown を Ghostty 上で描画 |
 
+`<leader>ac` と `<leader>aC` で Claude を 2 つとも開くと、間のエディタと neo-tree は閉じて
+Claude だけが並ぶ。片方を閉じると(キーでも `/exit` でも)、閉じた側に直前のファイルが戻る。
+2 つ並べている間にファイルを開くと、picker ではいた側の Claude が隠れてそこに出て、
+Claude に開かせると右端に出る。
+
 `:Docker` / `:Aws` / `:Cdk` は、その CLI をターミナルで走らせるコマンド。
 
 ## Claude Code
