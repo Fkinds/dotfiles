@@ -2,6 +2,12 @@
 
 Neovim (LazyVim) と Claude Code の個人設定リポジトリ。
 
+Claude Code の設定(スキル・サブエージェント・hooks)は、エンジニアがエンジニアリングするための
+AI ハーネス。エンジニアの判断を置き換えるためではなく、判断の質を上げるために置く。
+
+- 判断はエンジニアに残す。推奨と根拠を添えて聞く。
+- 結論だけを渡さない。エンジニアが自分で判断し、人に説明できる根拠を渡す。
+
 `~/.config/nvim` と、`~/.claude` 配下の `settings.json` / `statusline.sh` /
 `skills` / `agents` / `hooks` / `bin` は、このリポジトリへの symlink。新しい
 マシンでは張り直す(手順は [README.md](README.md#セットアップ))。
