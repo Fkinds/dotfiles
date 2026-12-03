@@ -1,6 +1,6 @@
 ---
 name: http-error-response
-description: HTTP API がエラーを返すときの形式を決める指針。API のエラーレスポンスの形を決めるとき、エラー JSON に何を入れるか迷うとき、ステータスコードの選択で迷うとき、既存の独自エラー形式を見直すとき、エラーの文言をクライアントに出すときに使う。
+description: HTTP API がエラーを返すときの形式を決める指針(Problem Details / RFC 9457、ステータスコードは RFC 9110)。API のエラーレスポンスの形を決めるとき、エラー JSON に何を入れるか迷うとき、ステータスコードの選択で迷うとき、既存の独自エラー形式を見直すとき、エラーの文言をクライアントに出すときに使う。却下をエラーとして返すかどうかは operation-result-design を使う。
 ---
 
 # HTTP エラーレスポンスの設計 (Problem Details)
