@@ -70,7 +70,8 @@ LazyVim のスターターに、Claude Code と Python(uv)まわりを足した�
 
 | キー | 動作 |
 | --- | --- |
-| `<leader>ac` / `<leader>as` | Claude Code を開閉 / 選択範囲を送る |
+| `<leader>ac` / `<leader>as` | Claude Code を右に開閉 / 選択範囲を右の Claude へ送る |
+| `<leader>aC` | もう 1 つの Claude Code を左に開閉(Neovim とはつながない) |
 | `<leader>ad` | エージェント一覧をサイドバーで開閉 |
 | `<leader>tt` `<leader>tf` `<leader>tv` | ターミナル(横 / フロート / 縦) |
 | `<leader>cu` / `<leader>cU` | ruff format + check (+ ty) をプロジェクト / 現在のファイルへ |
