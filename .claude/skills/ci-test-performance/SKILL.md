@@ -1,6 +1,6 @@
 ---
 name: ci-test-performance
-description: CI でのテスト実行を速くする具体策。CI が遅いとき、DB のセットアップに時間がかかるとき、並列化で DB が衝突するとき、どこが遅いのか分からないときに使う。
+description: CI でのテスト実行を速くする具体策(まず計測、DB を使わない、DB の再利用、pytest-xdist での並列化、GitHub Actions のキャッシュとジョブ分割)。「CI が遅い」とき、DB のセットアップに時間がかかるとき、並列化で DB が衝突するとき、どこが遅いのか分からないときに使う。テストの分類と実行段階の設計は test-harness を使う。
 ---
 
 # CI テストの高速化 (CI Test Performance)

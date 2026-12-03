@@ -1,6 +1,6 @@
 ---
 name: test-harness
-description: テストを実行する仕組みの整備。テストをサイズで分類したいとき、どのテストをいつ走らせるか決めるとき、pytest の marker や conftest を設計するとき、CI の実行を段階に分けたいときに使う。
+description: テストを実行する仕組みの整備(依存する資源によるテストサイズの分類、pytest の marker・conftest・fixture のスコープ)。テストをサイズで分類したいとき、どのテストをいつ走らせるか決めるとき、pytest の marker や conftest を設計するとき、CI の実行を段階に分けたいとき、遅い・不安定なテストを扱うときに使う。CI の速度改善は ci-test-performance、層ごとのテスト方針は ddd-testing-strategy を使う。
 ---
 
 # テストハーネス (Test Harness)
