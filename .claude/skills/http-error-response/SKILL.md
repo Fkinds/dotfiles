@@ -10,7 +10,9 @@ description: HTTP API がエラーを返すときの形式を決める指針(Pro
 
 そもそもエラーとして返すべきかは [operation-result-design](../operation-result-design/SKILL.md)、
 アプリ内部の例外の型とメッセージは [exception-design](../exception-design/SKILL.md)、
-バージョニングと廃止の伝え方は [api-lifecycle](../api-lifecycle/SKILL.md)。HTTP 以外も含めた
+バージョニングと廃止の伝え方は [api-lifecycle](../api-lifecycle/SKILL.md)、エラー以外も含めた
+レスポンスの形(命名・`null`・ID・日時)は [api-resource-design](../api-resource-design/SKILL.md)
+第 5 節。HTTP 以外も含めた
 標準の索引と、規格の現行版の確かめ方は [standards-compliance](../standards-compliance/SKILL.md)。
 
 ## 1. Problem Details を既定にする
@@ -100,21 +102,7 @@ RFC 9110(2022, Internet Standard)が HTTP のセマンティクスを統合し�
 - リトライしてよいかをステータスで伝える。5xx と 429 はリトライ可、4xx の大半は不可。
   429 と 503 には `Retry-After` を付ける。
 
-## 5. 日時は RFC 3339 の UTC で返す
-
-```json
-{ "created_at": "2026-08-07T12:34:56Z" }
-```
-
-- **仕様には「ISO 8601」ではなく「RFC 3339」と書く。** RFC 3339 は ISO 8601 の曖昧さ
-  (週番号、区切りのない表記、`24:00`)を除いたプロファイルで、「ISO 8601 で」と書くと
-  解釈が割れる。
-- UTC(`Z`)で返し、表示側でローカル時刻に直す。オフセット付き(`+09:00`)は、その時刻に
-  意味のある地域がある場合だけ使う。
-- 日付だけの値(`2026-08-07`)と時刻付きの値を、同じフィールドに混ぜない。
-- ドメイン側での時刻の持ち方は [ddd-modeling-primitives](../ddd-modeling-primitives/SKILL.md)。
-
-## 6. フレームワーク側の現実
+## 5. フレームワーク側の現実
 
 Django / DRF は標準で Problem Details に対応していない。例外からレスポンスへの変換を、DRF なら
 `EXCEPTION_HANDLER`、Django なら middleware の 1 か所に集約し、view ごとに整形しない
@@ -135,5 +123,4 @@ Django / DRF は標準で Problem Details に対応していない。例外か�
 - [ ] ステータスを RFC 9110 に基づいて選び、400 と 422 を区別している
 - [ ] 業務上の否定的結果を 4xx にしていない
 - [ ] 429 / 503 に `Retry-After` を付けている
-- [ ] 日時が RFC 3339 の UTC
 - [ ] 例外からレスポンスへの変換が 1 か所に集約されている

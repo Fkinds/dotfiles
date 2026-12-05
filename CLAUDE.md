@@ -97,9 +97,13 @@ python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]).read().split("---
 ダッシュボードが読む状態ファイルの置き場。
 
 設計の点検役(`design-reviewer`、`ddd-domain-object-reviewer`、`ddd-aggregate-reviewer`、
-`frontend-reviewer`、`test-reviewer`)は、`design-review` スキルが条件を見て選び、並列に走らせる。
-自動の委譲には頼らない。指摘を 1 つの表にまとめるので、深刻度は全員 High / Medium / Low で揃え、
-報告の列も揃える。
+`api-reviewer`、`frontend-reviewer`、`test-reviewer`)は、`design-review` スキルが条件を見て選び、
+並列に走らせる。自動の委譲には頼らない。指摘を 1 つの表にまとめるので、深刻度は全員
+High / Medium / Low で揃え、報告の列も揃える。
+
+点検役は、点検するリポジトリの README か CLAUDE.md にある 1 行の記録で、当てる規則を変える。
+`業務ロジックの形:`(`domain-logic-patterns` 第 6 節)と `API の呼び出し側:`(`api-lifecycle` の
+「当てる範囲」)。記録はそのリポジトリに書き、ここには書かない。
 
 `.claude/hooks/design-review-gate.sh`(PreToolUse hook)は、ブランチで `design-review` を
 走らせるまで `gh pr create` / `gh stack submit` を止める。記録は

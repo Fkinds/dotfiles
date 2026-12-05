@@ -1,6 +1,6 @@
 ---
 name: operation-result-design
-description: 処理結果とステータスの構造を設計する指針(受理の成否と業務結果を別の軸に分ける、結果型、部分成功)。API のレスポンスやステータスを設計するとき、却下や不許可をエラーとして返すか迷うとき、例外を投げるか値を返すか決めるとき、受理の成否と業務結果が同じステータスに混ざっているときに使う。エラーの JSON 形式は http-error-response、例外クラスの設計は exception-design を使う。
+description: 処理結果とステータスの構造を設計する指針(受理の成否と業務結果を別の軸に分ける、結果型、時間のかかる処理の 202、部分成功)。API のレスポンスやステータスを設計するとき、却下や不許可をエラーとして返すか迷うとき、例外を投げるか値を返すか決めるとき、時間のかかる処理を API で受け付けるとき、受理の成否と業務結果が同じステータスに混ざっているときに使う。エラーの JSON 形式は http-error-response、例外クラスの設計は exception-design を使う。
 ---
 
 # 処理結果とステータスの設計 (Operation Result)
@@ -132,6 +132,7 @@ class Order(Entity):
 ```text
 受理成功 + 業務結果「承認」  → 200/201 + {"review": "approved"}
 受理成功 + 業務結果「却下」  → 200/201 + {"review": "rejected", "reason": "..."}
+受理成功 + 業務結果はまだ    → 202 + Location(時間のかかる処理。下の小節)
 受理失敗(入力が不正)         → 422
 受理失敗(不変条件を破る要求) → 422 (残高を超える送金など)
 受理失敗(競合)               → 409
@@ -148,6 +149,33 @@ class Order(Entity):
 - 変換は 1 か所(exception handler)に集約する([ddd-application-layer](../ddd-application-layer/SKILL.md))。
 - エラー時のボディの形式とステータスの選び分けは [http-error-response](../http-error-response/SKILL.md)、
   RFC 9110 と規格の現行版の確かめ方は [standards-compliance](../standards-compliance/SKILL.md)。
+
+### 時間のかかる処理は 202 と状態のリソース
+
+受け付けたが、業務結果がまだ出ていない状態。2 つの軸のうち、受理だけが決まっている。
+
+```http
+POST /v1/imports
+HTTP/1.1 202 Accepted
+Location: /v1/operations/op_018f...
+
+GET /v1/operations/op_018f...
+HTTP/1.1 200 OK
+{ "id": "op_018f...", "state": "running" }
+{ "id": "op_018f...", "state": "succeeded", "result": "/v1/imports/imp_018f..." }
+{ "id": "op_018f...", "state": "failed", "error": { "type": "...", "title": "...", "status": 422 } }
+```
+
+- 受け付けたら `202 Accepted` と、状態のリソースの `Location` を返す。RFC 9110 は 202 の
+  レスポンスについて、処理の今の状態を表し、状態を確かめる先を示すべきとしている(15.3.3 節)。
+- 状態は `pending` / `running` / `succeeded` / `failed`。成功したら結果へのリンクを、失敗したら
+  Problem Details([http-error-response](../http-error-response/SKILL.md))を返す。
+- 状態のリソースの GET は、処理が失敗していても `200` で返す。状態のリソース自体は取れており、
+  失敗は `state` と `error` で表す。
+- 起動の POST に冪等キーを受け付ける([api-reliability](../api-reliability/SKILL.md) 第 2 節)。
+  呼び出し側はタイムアウトのあと再送するしかなく、受け付けないと処理が 2 本走る。
+- キューに積むだけで状態のリソースを持たない入口(`200` で受け付けたことだけを返す)は、
+  呼び出し側が結果を知る手段が無い。失敗に気付けるのがログだけになる。
 
 ## 7. 部分成功
 
@@ -173,4 +201,5 @@ class BulkImportResult:
 - [ ] ステータスを軸ごとに別フィールドで持ち、軸をまたぐ整合を集約が守っている
 - [ ] 失敗を一時的 / 恒久的 / 不明に分け、不明には冪等キーで対応している
 - [ ] HTTP では受理がステータス、業務結果がボディで、却下を 4xx にしていない
+- [ ] 時間のかかる処理は 202 と状態のリソースの `Location` を返し、起動の POST が冪等キーを受け付ける
 - [ ] 部分成功で、どれが失敗したかを返している

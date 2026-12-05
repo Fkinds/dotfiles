@@ -46,19 +46,20 @@ Ecma、IANA の登録簿、Unicode、NIST。OWASP のような推奨集は標準
 | --- | --- | --- | --- |
 | HTTP の意味論 | RFC 9110 / 9111 | メソッドの安全性と冪等性、ステータスコードの意味、条件付きリクエスト(ETag / `If-Match` / 412 / 428)、キャッシュはここに従う。RFC 2616 / 7231 は廃止済み | [http-error-response](../http-error-response/SKILL.md) / [edit-conflict-control](../edit-conflict-control/SKILL.md) |
 | エラーの形式 | RFC 9457 | `application/problem+json`。RFC 7807 は廃止済み | [http-error-response](../http-error-response/SKILL.md) |
-| ページネーション・廃止の告知・レートリミット | RFC 8288 / 9745 / 8594 / 6585 | 次ページは `Link` の `rel="next"`。廃止は `Deprecation` と `Sunset`。超過は 429 と `Retry-After`。`RateLimit` ヘッダと `Idempotency-Key` ヘッダはまだドラフト(第 5 節) | [api-reliability](../api-reliability/SKILL.md) / [api-lifecycle](../api-lifecycle/SKILL.md) |
+| ページネーション・廃止の告知・レートリミット | RFC 8288 / 9745 / 8594 / 6585 | 次ページは `Link` の `rel="next"`。廃止は `Deprecation` と `Sunset`。超過は 429 と `Retry-After`。`RateLimit` ヘッダと `Idempotency-Key` ヘッダはまだドラフト(第 5 節) | [api-list-design](../api-list-design/SKILL.md) / [api-lifecycle](../api-lifecycle/SKILL.md) / [api-reliability](../api-reliability/SKILL.md) |
+| 部分更新 | RFC 5789 / 7396 | PATCH の本文は JSON Merge Patch(`application/merge-patch+json`)。省略は「変えない」、`null` は「消す」。配列は丸ごと置き換わる | [api-resource-design](../api-resource-design/SKILL.md) |
 
 ### データの形式
 
 | 領域 | 標準 | 要点 | 詳しくは |
 | --- | --- | --- | --- |
-| 日時・タイムゾーン | RFC 3339(RFC 9557 で更新)、ISO 8601、IANA tz database | 外へ出す日時は RFC 3339(ISO 8601 のプロファイル)で、オフセットを必ず付ける。RFC 9557 により、`Z` は「ローカルのオフセットは不明」、`+00:00` は「UTC が基準」を表す。期間は ISO 8601 の duration(`P1D`)。地域の時刻は `Asia/Tokyo` のような tz 名で持つ。`JST` のような略称や固定オフセットでは、夏時間やオフセットが変わった過去の時刻を扱えない | [ddd-modeling-primitives](../ddd-modeling-primitives/SKILL.md) |
+| 日時・タイムゾーン | RFC 3339(RFC 9557 で更新)、ISO 8601、IANA tz database | 外へ出す日時は RFC 3339(ISO 8601 のプロファイル)で、オフセットを必ず付ける。RFC 9557 により、`Z` は「ローカルのオフセットは不明」、`+00:00` は「UTC が基準」を表す。期間は ISO 8601 の duration(`P1D`)。地域の時刻は `Asia/Tokyo` のような tz 名で持つ。`JST` のような略称や固定オフセットでは、夏時間やオフセットが変わった過去の時刻を扱えない | [api-resource-design](../api-resource-design/SKILL.md) / [ddd-modeling-primitives](../ddd-modeling-primitives/SKILL.md) |
 | 金額・通貨 | ISO 4217、IEEE 754 | 通貨は 3 文字のコード。小数桁(minor unit)も ISO 4217 の表に従う(JPY 0、USD 2、BHD 3)。IEEE 754 の二進浮動小数点は 0.1 を正確に表せないので、金額に `float` を使わない | [ddd-modeling-primitives](../ddd-modeling-primitives/SKILL.md) |
-| 識別子 | RFC 9562 | UUID の定義。RFC 4122 は廃止済み。時刻順に並べたいなら v7(v1 / v6 より v7 を使う)、順序が要らないなら v4 | [ddd-modeling-primitives](../ddd-modeling-primitives/SKILL.md) |
+| 識別子 | RFC 9562 | UUID の定義。RFC 4122 は廃止済み。時刻順に並べたいなら v7(v1 / v6 より v7 を使う)、順序が要らないなら v4 | [api-resource-design](../api-resource-design/SKILL.md) / [ddd-modeling-primitives](../ddd-modeling-primitives/SKILL.md) |
 | 文字列 | Unicode、UTF-8(RFC 3629)、Unicode 正規化(UAX #15) | 外とやり取りする文字列は UTF-8。比較や一意性の判定の前に正規化形式を決める(既定は NFC。全角と半角を寄せるなら NFKC) | — |
 | 国と言語 | ISO 3166-1、BCP 47 | 国は alpha-2(`JP`)。言語タグは BCP 47(`ja`、`ja-JP`)。独自の略称を作らない | — |
 | URL・メールアドレス | RFC 3986、WHATWG URL Standard、RFC 5322 | URL は自前で分解せず、標準ライブラリのパーサに任せる。ブラウザの挙動は WHATWG、サーバー間の仕様は RFC 3986 が基準。メールアドレスは正規表現で厳密に判定しない。到達性は確認メールで確かめる | — |
-| JSON・メディアタイプ | RFC 8259、IANA Media Types | JSON は UTF-8 で、BOM を付けない。整数が正確に一致するのは ±(2^53 − 1) の範囲までなので、それを超える ID や金額は文字列で渡す。`Content-Type` は登録済みの型を使い、独自なら `vnd.` 接頭辞 | — |
+| JSON・メディアタイプ | RFC 8259、IANA Media Types | JSON は UTF-8 で、BOM を付けない。整数が正確に一致するのは ±(2^53 − 1) の範囲までなので、それを超える ID や金額は文字列で渡す。`Content-Type` は登録済みの型を使い、独自なら `vnd.` 接頭辞 | [api-resource-design](../api-resource-design/SKILL.md) |
 
 ### 認証とセキュリティ
 

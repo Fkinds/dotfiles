@@ -1,6 +1,6 @@
 ---
 name: adapter-design
-description: 外界と接続するアダプタ(インバウンドの入口と、アウトバウンドの外部 API クライアント)の実装指針。外部 API クライアントを書くとき、cron や CLI から usecase を呼びたいとき、リトライやタイムアウトをどこに置くか迷うとき、テストや開発で本物の API を叩きたくないとき、認証と認可の置き場所を決めるとき、通知やメールを送る処理を組むときに使う。境界を引くかどうかは clean-architecture-boundaries、API 側の冪等キーやレートリミットは api-reliability を使う。
+description: 外界と接続するアダプタ(インバウンドの入口と、アウトバウンドの外部 API クライアント)の実装指針。外部 API クライアントを書くとき、GraphQL の API を呼ぶとき、cron や CLI から usecase を呼びたいとき、リトライやタイムアウトをどこに置くか迷うとき、テストや開発で本物の API を叩きたくないとき、認証と認可の置き場所を決めるとき、通知やメールを送る処理を組むときに使う。境界を引くかどうかは clean-architecture-boundaries、API 側の冪等キーやレートリミットは api-reliability を使う。
 ---
 
 # アダプタの設計 (Adapters)
@@ -99,6 +99,9 @@ class CreditBureauAdapter(CreditChecker):
 
 **未知の値は既定値に落とさず、例外にする**(上の `case _`)。既定値に落とすと、相手の
 仕様変更に気付けない。
+
+**GraphQL の API を呼ぶなら、[graphql.md](graphql.md) を読む。** connection のページング、
+HTTP 200 で返る `errors`、`@deprecated`、クエリのコストは、REST と扱いが違う。
 
 1 つのポートに、本物を叩く Real、副作用なしで検証できる Fake、何もしない Noop の 3 つの
 実装を用意する。どれを使うかは設定で決め、選択と import は composition root に閉じる。

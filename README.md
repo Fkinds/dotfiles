@@ -92,9 +92,9 @@ Claude に開かせると右端に出る。
   自動起動する単位に切ったもの。書き方は `skill-authoring`、点検は `skill-review`。
 - **サブエージェント** — 変更前の影響範囲、差分のテストの抜け、握り潰された例外、古いコメント、
   TypeScript の型の弱点、Django マイグレーションの本番での危険、既存コードのドメインモデル候補を
-  調べて報告する。変更の設計は、物差しごとに分けた 5 つの点検役(共通の設計、DDD のドメイン
-  オブジェクト、DDD の集約、フロントエンド、テストの書き方)が見て、`design-review` スキルが
-  束ねる。リファクタリング前の特性テストを書くものもある。開発フローのどの段で使うかは
+  調べて報告する。変更の設計は、物差しごとに分けた 6 つの点検役(共通の設計、DDD のドメイン
+  オブジェクト、DDD の集約、提供する HTTP API、フロントエンド、テストの書き方)が見て、
+  `design-review` スキルが束ねる。リファクタリング前の特性テストを書くものもある。開発フローのどの段で使うかは
   下の表。書き方は `agent-authoring`、点検は `agent-review`。
 - **エージェント一覧** — 起動中のセッションを一覧する常駐ダッシュボード。
   承認待ちのセッションが上に来る。
@@ -120,7 +120,7 @@ Claude に開かせると右端に出る。
 | 着手前の把握 | `impact-analyzer` `domain-model-extractor` `characterization-test-writer` | — |
 | 設計・実装 | — | `grilling`、設計の各スキル(DDD / クリーンアーキテクチャ / FSD / Web API) |
 | テスト | `pr-test-analyzer` | `test-design-techniques` `ddd-testing-strategy` `test-harness` |
-| PR 前の自己レビュー | `design-review` が束ねる: `design-reviewer` `ddd-domain-object-reviewer` `ddd-aggregate-reviewer` `frontend-reviewer` `test-reviewer`<br>単独で使う: `comment-analyzer` `silent-failure-hunter` `ts-type-design-analyzer` `django-migration-reviewer` | `design-review`(PR の前に hook が求める) `/code-review` `/simplify` |
+| PR 前の自己レビュー | `design-review` が束ねる: `design-reviewer` `ddd-domain-object-reviewer` `ddd-aggregate-reviewer` `api-reviewer` `frontend-reviewer` `test-reviewer`<br>単独で使う: `comment-analyzer` `silent-failure-hunter` `ts-type-design-analyzer` `django-migration-reviewer` | `design-review`(PR の前に hook が求める) `/code-review` `/simplify` |
 | PR・CI | — | `micro-pr` `creating-stacked-prs` `/ship` `/steward` |
 | 保守 | `security-auditor` | `security-audit` |
 

@@ -34,6 +34,9 @@ ddd-supple-design、clean-architecture-boundaries、adapter-design)の規則を�
 
 2. 対象のファイルを読む。差分を見るときも、責務は差分の行だけでは判断できないので、変更された
    クラスやモジュールの全体を読む。依存の向きを見るために、import 先も必要なだけ読む。
+   対象に GraphQL の API を呼ぶコード(`gql`・`graphql-request`・Apollo Client などのクライアント、
+   `.graphql` のクエリ)があれば、`~/.claude/skills/adapter-design/graphql.md` を読み、
+   アダプタの置き場所の観点にその規則も当てる。
 
 3. 下の観点を当てる。指摘は、注入されたスキルのどれかの規則に当たるものだけにする。どの規則にも
    当たらない一般論(Fowler のカタログの名前だけを挙げる、など)は報告しない。
@@ -52,6 +55,7 @@ ddd-supple-design、clean-architecture-boundaries、adapter-design)の規則を�
 | Medium | 置換性と依存の向き | LSP(メソッドの無効化、`isinstance` 分岐)、DIP(usecase が具象を生成) |
 | Medium | 抽象の過不足 | OCP(同じ形の分岐が 2 箇所目に出たのに拡張点がない / 1 箇所の分岐に抽象がある)、差し替えていない抽象、ISP(使わないメソッドの強制)、引かなくてよい境界 |
 | Medium | アダプタの置き場所 | adapter-design の、リトライ・タイムアウト・認可・外部 API の型をどの層に置くか |
+| Medium | GraphQL の API の呼び方 | adapter-design/graphql.md(connection を最後まで辿らない、`errors` を見ずに `data` を使う、`@deprecated` に気付く仕組みが無い) |
 | Low | クラスの純粋さと書き味 | class-purity(二段階初期化、意味の重なった `None`、コンストラクタの分岐)、ddd-supple-design(意図の読めない名前、隠れた副作用、フラグ引数) |
 
 - 規則は言語を問わずに当てる。Django 固有の項目(fat view、マルチテーブル継承)は Django の
@@ -63,7 +67,8 @@ ddd-supple-design、clean-architecture-boundaries、adapter-design)の規則を�
 次は扱わない。別の点検役やコマンドの担当です。
 
 - ドメインオブジェクト・usecase の判断の置き場所(ddd-domain-object-reviewer)、集約の境界と
-  永続化(ddd-aggregate-reviewer)、FSD と React(frontend-reviewer)、テストの書き方(test-reviewer)
+  永続化(ddd-aggregate-reviewer)、提供する HTTP API の設計(api-reviewer)、FSD と React
+  (frontend-reviewer)、テストの書き方(test-reviewer)
 - 正しさのバグ(`/code-review`)、既存ヘルパーの再利用・簡素化・効率(`/simplify`)
 - TypeScript の型設計(ts-type-design-analyzer)、コメントのずれ(comment-analyzer)、
   例外の握り潰し(silent-failure-hunter)
