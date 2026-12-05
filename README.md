@@ -90,9 +90,10 @@ Claude に開かせると右端に出る。
 
 - **スキル** — DDD / クリーンアーキテクチャ / FSD / Web API / テストの設計指針を、
   自動起動する単位に切ったもの。書き方は `skill-authoring`、点検は `skill-review`。
-- **サブエージェント** — 差分のテストの抜け、握り潰された例外、古いコメント、TypeScript の
-  型の弱点、既存コードのドメインモデル候補を調べて報告する。リファクタリング前の特性テストを
-  書くものもある。書き方は `agent-authoring`、点検は `agent-review`。
+- **サブエージェント** — 変更前の影響範囲、差分のテストの抜け、握り潰された例外、古いコメント、
+  TypeScript の型の弱点、Django マイグレーションの本番での危険、既存コードのドメインモデル候補を
+  調べて報告する。リファクタリング前の特性テストを書くものもある。開発フローのどの段で使うかは
+  下の表。書き方は `agent-authoring`、点検は `agent-review`。
 - **エージェント一覧** — 起動中のセッションを一覧する常駐ダッシュボード。
   承認待ちのセッションが上に来る。
 
@@ -105,5 +106,19 @@ Claude に開かせると右端に出る。
   Neovim の `:terminal` の中では、`$NVIM` 経由で nvim の cwd に追従する。
 - **hook** — `SKILL.md` を編集しようとすると `skill-guard.sh` が上のスキルを案内し、
   `agent-state.sh` がセッションの状態をダッシュボード用に書き出す。
+
+### 開発フローとの対応
+
+設計と実装は往復が要るので主会話で進め、スキルを参照する。サブエージェントは、読む量が多く
+結果だけを受け取ればよい調査・点検を受け持つ。
+
+| 段 | サブエージェント | スキル・コマンド |
+| --- | --- | --- |
+| 着手前の把握 | `impact-analyzer` `domain-model-extractor` `characterization-test-writer` | — |
+| 設計・実装 | — | `grilling`、設計の各スキル(DDD / クリーンアーキテクチャ / FSD / Web API) |
+| テスト | `pr-test-analyzer` | `test-design-techniques` `ddd-testing-strategy` `test-harness` |
+| PR 前の自己レビュー | `design-reviewer` `comment-analyzer` `silent-failure-hunter` `ts-type-design-analyzer` `django-migration-reviewer` | `design-review` `/code-review` `/simplify` |
+| PR・CI | — | `micro-pr` `creating-stacked-prs` `/ship` `/steward` |
+| 保守 | `security-auditor` | `security-audit` |
 
 各パーツの詳しい作りは [CLAUDE.md](CLAUDE.md) にある。
