@@ -51,8 +51,8 @@ class Money(ValueObject):
 ```
 
 - 裸の `Decimal` を金額として回さない。異なる通貨が黙って足される。
-- 異なる通貨の演算は例外にする。換算はドメインサービスの仕事
-  ([ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md))。
+- 異なる通貨の演算は例外にする。換算は為替レートの値オブジェクト(`ExchangeRate.convert`)に置き、
+  レートは usecase が取得して渡す([ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md) 第 2 節)。
 
 ### 丸めと配分
 
@@ -119,8 +119,8 @@ class Period(ValueObject):
 
 ### 営業日・締め
 
-- 営業日計算はドメインサービスに置く。祝日カレンダーという外部知識が要るので、値オブジェクトに
-  収まらない。
+- 営業日計算は、祝日を持つ値オブジェクト(`BusinessCalendar`)のメソッドに置く。祝日カレンダーと
+  いう外部の知識は、usecase が取得して渡す([ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md) 第 2 節)。
 - 業務日(business date)と暦日を分ける。締め時刻が朝 5 時のように、日付が変わる時刻が
   0:00 とは限らない。
 
@@ -164,7 +164,7 @@ id がないと、`OrderPlaced(order_id=...)` を集約の中で作れない
 
 ## チェックリスト
 
-- [ ] 金額は `Decimal` + 通貨の値オブジェクト。異なる通貨の演算は例外で、換算はドメインサービス
+- [ ] 金額は `Decimal` + 通貨の値オブジェクト。異なる通貨の演算は例外で、換算は `ExchangeRate` の値オブジェクト
 - [ ] 丸めモードと丸めるタイミングを業務に確認した。按分の端数の行き先を決め、合計が一致するテストがある
 - [ ] `datetime` はすべて aware。保存と計算は UTC。業務の「日」は `date`
 - [ ] 期間は半開区間 `[start, end)` で、無期限は `None`

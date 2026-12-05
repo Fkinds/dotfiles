@@ -102,7 +102,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/count_pr_lines.py <1 つ下のブランチ>
 
 | 順 | 役割 | 層の中の並び |
 | --- | --- | --- |
-| 1 | ドメイン | 値オブジェクト → エンティティ・集約 → リポジトリの抽象・ドメインサービス |
+| 1 | ドメイン | 値オブジェクト → エンティティ・集約・仕様 → リポジトリの抽象 |
 | 2 | usecase | 入出力の DTO・ポート → usecase |
 | 3 | 永続化の実装 | モデルと migration → リポジトリの実装 |
 | 4 | 入口 | serializer → view / controller |

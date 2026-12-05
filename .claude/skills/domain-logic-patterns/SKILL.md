@@ -1,12 +1,13 @@
 ---
 name: domain-logic-patterns
-description: 業務ロジックをどの形で書くか(トランザクションスクリプト / テーブルモジュール / ドメインモデル)を選ぶ指針。新しい機能やアプリの設計を始めるとき、DDD を入れるべきか迷うとき、CRUD で足りるか判断するとき、view や service 関数に同じ if が増えてきたとき、Django モデルにロジックを持たせるか分離するか決めるとき、Service Layer を置くか決めるときに使う。DB との対応づけ(Active Record / Data Mapper)は data-source-patterns、既存コードの移行は ddd-legacy-refactoring を使う。
+description: 業務ロジックの形(トランザクションスクリプト / テーブルモジュール / ドメインモデル)を機能ごとに選び、ドメインモデルを選んだ機能ではトランザクションスクリプトを書かせない指針。新機能の設計を始めるとき、DDD を入れるべきか迷うとき、CRUD で足りるか判断するとき、usecase・view・service 関数に業務の if が増えてきたとき、Django モデルにロジックを持たせるか迷うとき、Service Layer を置くか決めるときに使う。DB との対応づけは data-source-patterns、既存コードの移行は ddd-legacy-refactoring を使う。
 ---
 
 # 業務ロジックの組み立て方 (Domain Logic Patterns)
 
 業務ロジックをどの形で書くかを、機能ごとに最初に選ぶ。他の `ddd-*` スキルは「ドメインモデルで
-書く」と決めた後の設計を扱う。ここはその手前の判断。用語は Fowler の PoEAA
+書く」と決めた後の設計を扱う。ここはその手前の判断と、選んだ形を守るための禁止(第 6 節)。
+用語は Fowler の PoEAA
 ([カタログ](https://martinfowler.com/eaaCatalog/))に従い、定義は書かない。
 
 関連スキル:
@@ -123,16 +124,61 @@ description: 業務ロジックをどの形で書くか(トランザクション
   オブジェクトへ移すか、層をたたんで手続きに戻すかのどちらかにする。
 - 対象がコアドメインでないと分かり、ルールも増えていない。
 
-## 6. 1 つのプロジェクトで使い分ける
+戻すのは機能単位の判断で、第 6 節の記録の 1 行も書き換える。関数 1 つだけを手続きに戻して、
+第 6 節の禁止の抜け道にしない。
 
-- 形は機能(Django app・境界づけられたコンテキスト)ごとに選ぶ。予約はドメインモデル、
-  お知らせ管理はトランザクションスクリプト、が普通にあり得る。
-- **同じ概念を 2 つの形で更新しない。** `Reservation` をドメインモデルにしたなら、ほかの場所で
-  `ReservationModel.objects.filter(...).update(status=...)` と直接書き換えない。ドメインモデルが
-  守っている規則を素通りする。
-- 例外は読み取りと集計。一覧・検索・集計は、ドメインモデルを通さずに `QuerySet` で書いてよい
-  ([ddd-read-model-cqrs](../ddd-read-model-cqrs/SKILL.md))。
-- どの形を選んだかを、app の README か CLAUDE.md に 1 行残す。混在が意図的な選択だと分かる。
+## 6. 機能ごとに選び、選んだ形を守る
+
+形は機能(Django app・境界づけられたコンテキスト)ごとに選ぶ。予約はドメインモデル、
+お知らせ管理はトランザクションスクリプト、が普通にあり得る。
+
+選んだ形を、app の README か CLAUDE.md に次のどちらかの 1 行で残す。混在が意図的な選択だと
+分かり、`design-review` はこの行を見て、DDD の点検を当てるかを決める。
+
+```text
+業務ロジックの形: ドメインモデル
+業務ロジックの形: トランザクションスクリプト
+```
+
+### ドメインモデルを選んだ機能では、トランザクションスクリプトを書かない
+
+業務の判断を、usecase・view・`services.py` の関数・管理コマンド・Celery タスクに書かない。
+判断はドメインオブジェクトに置く(軽量版なら Django モデルのメソッド)。何が業務の判断かは
+[ddd-application-layer](../ddd-application-layer/SKILL.md) 第 1 節の判定基準に従う。ドメインの
+言葉で説明できる `if`・ループ・計算が、業務の判断に当たる。
+
+**取得は usecase、判断はドメイン。** usecase は判断に要る事実(集約、設定、カレンダー、
+為替レート)を集めてドメインに渡し、ドメインは取得しない。置き場所が見つからない判断を
+ドメインサービスに逃がすことも禁じる([ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md))。
+
+次は業務の判断を持たないので、手続きで書いてよい。
+
+| 手続きで書いてよいもの | 置き場所 |
+| --- | --- |
+| 一覧・検索・集計の読み取り | `QuerySet` の query service([ddd-read-model-cqrs](../ddd-read-model-cqrs/SKILL.md)) |
+| usecase の手順(取得 → ドメインの振る舞い → 保存) | usecase([ddd-application-layer](../ddd-application-layer/SKILL.md)) |
+| 外部のデータの変換(腐敗防止層) | アダプタ([adapter-design](../adapter-design/SKILL.md)) |
+| マイグレーションのデータ移行、一度だけ流す運用スクリプト | 製品のコードではないので問わない |
+
+**同じ概念を 2 つの形で更新しない。** `Reservation` をドメインモデルにしたなら、ほかの場所で
+`ReservationModel.objects.filter(...).update(status=...)` と直接書き換えない。ドメインモデルが
+守っている規則を素通りする。
+
+例外は、件数が多く、集約を 1 件ずつ読んで振る舞いを呼んでいては間に合わない一括更新だけ。
+
+- リポジトリの抽象と実装にメソッドを足し、業務の言葉で名前を付ける(`expire_overdue(now)`)。
+- 実装には、どの集約のどの振る舞いの規則を一括で当てているかと、なぜ一括にしたかをコメントで書く。
+- usecase はそのメソッドを呼ぶだけにする。usecase に `QuerySet.update` を書かない。
+
+```python
+class DjangoReservationRepository(ReservationRepository):
+    def expire_overdue(self, now: datetime) -> int:
+        # Reservation.expire() の規則(仮押さえの期限切れ)を一括で当てる。
+        # 対象が毎晩数十万件あり、1 件ずつ読み直すと夜間バッチに収まらない。
+        return ReservationModel.objects.filter(
+            status=ReservationStatus.HELD, hold_expires_at__lt=now
+        ).update(status=ReservationStatus.EXPIRED)
+```
 
 ## 7. Service Layer を置くか
 
@@ -156,6 +202,7 @@ description: 業務ロジックをどの形で書くか(トランザクション
 - [ ] トランザクションスクリプトで始めた場合、切り替えるサインを決めて残した
 - [ ] 軽量版のドメインモデルで、メソッド内の `save()`・`save()` のオーバーライド・signals・フィールドの直接書き換えがない
 - [ ] ドメインオブジェクトが判断を持っている(データだけの入れ物になっていない)
-- [ ] 同じ概念を 2 つの形で更新していない(読み取りと集計は除く)
+- [ ] 選んだ形を、`業務ロジックの形: ...` の 1 行で app の README か CLAUDE.md に残した
+- [ ] ドメインモデルを選んだ機能で、usecase・view・`services.py`・管理コマンド・タスクに業務の判断が無い
+- [ ] 同じ概念を 2 つの形で更新していない。一括更新はリポジトリのメソッドにあり、当てている規則と理由をコメントで書いた
 - [ ] Service Layer を、複数の入口・操作単位の制御・本格版のドメインモデルのいずれかがある場合だけ置いた
-- [ ] どの app がどの形かを README か CLAUDE.md に残した

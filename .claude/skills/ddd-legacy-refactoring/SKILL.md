@@ -100,7 +100,7 @@ class OrderModel(models.Model):
 | 中身 | 移す先 |
 | --- | --- |
 | 業務ルールの判断(`if` と計算) | エンティティ / 値オブジェクト |
-| どのオブジェクトにも属さない判断 | ドメインサービス([ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md)) |
+| どのオブジェクトにも属さないように見える判断 | 値オブジェクト・集約ルート・仕様。ドメインサービスにはしない([ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md) 第 2 節) |
 | 取得 → 呼び出し → 保存の手順 | usecase([ddd-application-layer](../ddd-application-layer/SKILL.md)) |
 | 検索・一覧・集計 | query service([ddd-read-model-cqrs](../ddd-read-model-cqrs/SKILL.md)) |
 

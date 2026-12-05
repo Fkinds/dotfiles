@@ -38,7 +38,9 @@ Django 固有の落とし穴は [ddd-django-pitfalls](../ddd-django-pitfalls/SKI
 
 判定基準: usecase 内の `if` / ループ / 計算がドメインの言葉で説明できるなら、ドメイン層に
 属する。「出荷済みなら取り消せない」はドメインの言葉、「集約が見つからなければ 404 用の例外を
-投げる」はアプリケーションの言葉。
+投げる」はアプリケーションの言葉。ドメインモデルを選んだ機能では、ドメインの言葉の判断を usecase に
+書くことを禁じている([domain-logic-patterns](../domain-logic-patterns/SKILL.md) 第 6 節)。判断の置き場所が
+見つからなくても、ドメインサービスには逃がさない([ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md))。
 
 ## 2. 1 ユースケース = 1 クラス = 1 public メソッド
 

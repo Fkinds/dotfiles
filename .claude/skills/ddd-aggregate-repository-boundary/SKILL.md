@@ -95,11 +95,11 @@ Django 固有の落とし穴は [ddd-django-pitfalls](../ddd-django-pitfalls/SKI
 1. 本当に同時でなければ不正なら、境界が間違っている。同じ集約にする。
 2. 結果整合でよいなら、ドメインイベントで整合させる。多くはこちら
    ([ddd-domain-events](../ddd-domain-events/SKILL.md))。
-3. 1 と 2 を検討してなお、自然な集約に収まらない真の不変条件(口座間の即時振替など)が
-   残る場合に限り、ドメインサービスにその不変条件を書き、同一トランザクションで確定する
-   ([ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md))。
-   なぜ境界に収まらないかをコードに残し、各集約の制約は集約の内側に残したまま、またぐ
-   振る舞いだけを外へ出す。
+3. 口座間の振替のように、またぐ操作そのものに業務の名前があるなら、それを集約にする
+   (`Transfer`)。両側への反映は 2 のイベントで整合させる。
+
+ドメインサービスで 2 つの集約を同じトランザクションで確定させない。ドメインサービスは作らない
+([ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md))。
 
 ## 5. リポジトリは集約ルート単位でしか作らない
 

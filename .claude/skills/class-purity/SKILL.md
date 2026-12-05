@@ -18,7 +18,7 @@ Django の Model / Form / Serializer は構築をフレームワークが握る�
 
 関連スキル:
 
-- 集約の factory、独立した factory クラスにする判断 → [ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md)
+- 集約の factory の置き方(独立した factory クラスは作らない) → [ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md)
 - 問い合わせと変更の分離、依存の少ないクラス → [ddd-supple-design](../ddd-supple-design/SKILL.md)
 - 状態ごとに型を分ける → [ddd-state-transition](../ddd-state-transition/SKILL.md)
 - 設定などの依存を誰が渡すか → [ddd-application-layer](../ddd-application-layer/SKILL.md)

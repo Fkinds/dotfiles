@@ -120,13 +120,12 @@ class Order(Entity):
 
 ## 4. 振る舞いをデータと一緒に置く(貧血症にしない)
 
-- ビジネスロジックは `domain/` の値オブジェクト / エンティティ / ドメインサービスに置く。
+- ビジネスロジックは `domain/` の値オブジェクト / エンティティに置く。
   Django モデル(永続化専用)、serializer、usecase には置かない。
 - 生の状態アクセスではなく、意図を表す振る舞いを公開する(`order.status = "cancelled"` ではなく
   `order.cancel()`)。読み取りは `@property` で公開し、setter は持たない。
-- エンティティの外にロジックを置いてよいのは、複数の集約に自然にまたがるときのドメインサービス
-  (`domain/services/`、stdlib だけ)だけ。名乗ってよい条件は
-  [ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md)。
+- エンティティと値オブジェクトの外に判断を置いてよいのは、複数の集約の状態に依存する判定を
+  表す仕様だけ。ドメインサービスは作らない([ddd-domain-service-specification](../ddd-domain-service-specification/SKILL.md))。
 
 エンティティがフィールドしか持たない、usecase がフィールド単位で書き換えている、同じ検証を
 呼び出し側ごとに繰り返している、のどれかがあれば、ルールをドメインオブジェクトに移す。
@@ -143,5 +142,5 @@ class Order(Entity):
 - [ ] エンティティのサブクラスに `eq=False` が付いている
 - [ ] 「変化」は `dataclasses.replace(...)` で新しいインスタンスを返している
 - [ ] メンバーをまたぐ不変条件はルートが検査し、他の集約は id で参照している
-- [ ] 振る舞いがドメインオブジェクト / ドメインサービスにあり、model・serializer・usecase に取り残されていない
+- [ ] 振る舞いがドメインオブジェクト(値オブジェクト・エンティティ・仕様)にあり、model・serializer・usecase に取り残されていない
 - [ ] ルールを持つ値を `Enum` / 値オブジェクトで表している
