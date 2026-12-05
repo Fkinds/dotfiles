@@ -96,6 +96,16 @@ python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]).read().split("---
 上の「エージェント一覧」の `~/.claude/agent-state/` とは別物。あちらは
 ダッシュボードが読む状態ファイルの置き場。
 
+設計の点検役(`design-reviewer`、`ddd-domain-object-reviewer`、`ddd-aggregate-reviewer`、
+`frontend-reviewer`、`test-reviewer`)は、`design-review` スキルが条件を見て選び、並列に走らせる。
+自動の委譲には頼らない。指摘を 1 つの表にまとめるので、深刻度は全員 High / Medium / Low で揃え、
+報告の列も揃える。
+
+`.claude/hooks/design-review-gate.sh`(PreToolUse hook)は、ブランチで `design-review` を
+走らせるまで `gh pr create` / `gh stack submit` を止める。記録は
+`~/.claude/design-review-state/` にあり、`design-review` が書く。**全プロジェクトで効く。**
+無効にするなら `settings.json` の `hooks.PreToolUse` の `Bash` の項目を消す。
+
 ## MCP サーバー (`.claude/bin/setup-mcp.sh`)
 
 MCP の設定は `~/.claude.json`(管理外)に入るので、登録は `setup-mcp.sh` に並べて
