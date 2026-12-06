@@ -114,8 +114,28 @@ def overdue_loans(today: date) -> list[LoanModel]:
 - 復元は通常のコンストラクタを通す
   ([ddd-aggregate-repository-boundary](../ddd-aggregate-repository-boundary/SKILL.md) 第 8 節)。
 
+### 継承と関連の対応づけ(PoEAA の名前と Django の対応)
+
+| PoEAA | Django での形 | 選ぶ条件 |
+| --- | --- | --- |
+| Single Table Inheritance | 1 テーブル + 種別の列(上の「状態ごとに型が違う」) | 型ごとの列が少なく、型をまたいだ一覧がある |
+| Concrete Table Inheritance | 抽象基底(`abstract = True`)+ 型ごとのテーブル | 型ごとの列がほとんど重ならず、型をまたいだ一覧が要らない |
+| Class Table Inheritance | マルチテーブル継承(暗黙の 1:1) | 既定では選ばない。読むたびに JOIN が増え、ドメインの継承が DB に漏れる |
+| Foreign Key Mapping | 外部キー。参照先は ID で持つ(別の集約をオブジェクトで持たない) | 集約をまたぐ参照 |
+| Association Table Mapping | 中間テーブルを明示したモデル(`through`) | 関連に属性(数量・期間)がある。属性がなくても、関連が業務の言葉を持つなら明示する |
+| Dependent Mapping | 親への外部キー + 親の保存に連動(上の「子の集まり」) | 子が親の外で参照されない |
+| Embedded Value | 列への展開(上の「値オブジェクト」) | — |
+| Serialized LOB | JSON 列(上の JSON 列の条件) | 中身で検索・集計しない |
+| Identity Field | ドメインの識別子と DB の主キーを分けるか、採番者を決める | [ddd-modeling-primitives](../ddd-modeling-primitives/SKILL.md) |
+
+- Class Table Inheritance を避けるのは、`Parent.objects` から子の列が見えず、親だけを
+  更新したつもりが子と食い違うため。継承が DB の都合で必要なら、型ごとの 1:1 テーブルを
+  明示的に書き、リポジトリ実装が両方を読み書きする。
+- `ManyToManyField` の自動中間テーブルは、後から属性を足せず、行の削除と追加が不可視になる。
+  集約の中の関連は `through` を明示するか、子の集まりとして持つ。
+
 それぞれの実装例(列への展開、JSON 列のバージョン、子の全置換と差分更新、状態ごとの型と
-DB 制約)は [mapping.md](mapping.md)。リポジトリ実装を書くときに読む。
+DB 制約、関連の中間テーブル)は [mapping.md](mapping.md)。リポジトリ実装を書くときに読む。
 
 ## 6. Data Mapper にすると、Django の道具が規則を素通りする
 
@@ -149,5 +169,6 @@ ORM で書きにくいもの(ウィンドウ関数・再帰 CTE・一括 upsert�
 - [ ] クエリの組み立てが app ごとのモジュールに集まり、評価済みの結果を返している
 - [ ] Data Mapper の変換が、リポジトリ実装の中の手書きの関数 2 本にまとまっている
 - [ ] 値オブジェクトは列に展開し、JSON 列は「中身で検索しない」ものだけに使い、形のバージョンがある
+- [ ] 継承はマルチテーブル継承にせず、関連の中間テーブルは `through` で明示した(第 5 節)
 - [ ] Data Mapper の集約に対して、admin・ModelForm・ModelSerializer・一括書き込みが規則を素通りしていない
 - [ ] 生 SQL が query service・リポジトリ実装・クエリ関数の外になく、値をプレースホルダで渡している

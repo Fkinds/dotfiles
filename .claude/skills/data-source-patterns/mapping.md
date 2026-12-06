@@ -183,3 +183,21 @@ def _state_from(row: ApplicationModel) -> ApplicationState:
 共通の列は抽象基底(`abstract = True`)で共有する。型をまたいだ一覧が要るなら
 `UNION` になるので、1 テーブルに戻すか、一覧用の読み取りモデルを作る
 ([ddd-read-model-cqrs](../ddd-read-model-cqrs/SKILL.md))。
+
+## 5. 関連を中間テーブルで保存する(Association Table Mapping)
+
+関連そのものが属性を持つなら、`through` で中間テーブルを明示する。他の集約への参照は
+ID だけで持つ。
+
+```python
+class EnrollmentModel(models.Model):
+    course = models.ForeignKey(CourseModel, on_delete=models.CASCADE, related_name="enrollments")
+    student_id = models.UUIDField()  # 別の集約。外部キーにせず ID で持つ
+    enrolled_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["course", "student_id"], name="enrollment_unique")]
+```
+
+- 関連が属する集約(ここでは Course)の子の集まりとして、第 3 節の方法で保存する。
+- 関連の削除で相手を消さない。`on_delete` は親側の `CASCADE` だけにし、参照先の集約には付けない。
