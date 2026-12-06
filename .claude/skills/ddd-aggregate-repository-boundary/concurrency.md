@@ -1,7 +1,7 @@
 # 同時実行制御 (Concurrency Control)
 
 [ddd-aggregate-repository-boundary](SKILL.md) 第 9 節の詳細。楽観的ロックの実装、
-競合時の分岐、悲観的ロックへの切り替え判断、テストの書き方。
+集約全体を 1 つのバージョンで守る方法、競合時の分岐、悲観的ロックへの切り替え判断、テストの書き方。
 
 ## 楽観的ロックの実装
 
@@ -26,6 +26,32 @@ class DjangoOrderRepository(OrderRepository):
 - バージョンをドメインオブジェクトに持たせるかリポジトリ側で持つかは選んでよいが、ドメインの
   振る舞いはバージョンを読み書きしない。
 - 更新件数 0 は「存在しない」と「競合」の両方を意味する。区別が要るなら存在確認を別に行う。
+
+## 集約全体を 1 つのバージョンで守る(Coarse-Grained Lock)
+
+子ごとにバージョンを持たず、ルートの 1 つだけで集約全体を守る。子を足した・消した・
+書き換えた更新はすべてルートのバージョンを進めるので、別々の子を同時に直した 2 人の
+うち片方が競合になる。集約は 1 つの不変条件を守る単位なので、これでよい。
+
+```python
+def save(self, order: Order) -> None:
+    updated = OrderModel.objects.filter(pk=order.id, version=order.version).update(
+        status=order.status.value, version=order.version + 1,
+    )
+    if updated == 0:
+        raise ConcurrentModification(order.id)
+    self._save_lines(order.id, order.lines)   # ルートの更新に成功した後でだけ子を書く
+```
+
+- **ルートの `UPDATE` を先に行い、成功してから子を書く。** 子を先に書くと、競合を検出する前に
+  子の変更を書いてしまう。
+- 子の変更だけでもルートの `UPDATE` は必ず通す。「ルートに差分がないから省く」最適化は
+  ロックを外すのと同じ。
+- ロックの取得はリポジトリの `save` に閉じる(Implicit Lock)。usecase が個別に
+  バージョンを触る設計だと、1 か所の書き忘れで守りが抜ける。
+- 複数の集約を 1 つのバージョンで守りたくなったら、集約を分けすぎているか、
+  1 トランザクションで複数を変えている([SKILL.md](SKILL.md) 第 3 節)。共有ロックを
+  足す前に境界を見直す。
 
 ## 競合したらどうするか
 
