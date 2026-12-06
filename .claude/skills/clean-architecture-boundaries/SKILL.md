@@ -70,7 +70,7 @@ usecase が戻り値を返す方式(A)と、出力ポートに渡し usecase は
 | 向くとき | HTTP レスポンスを 1 つ返すだけ | 同じ usecase の結果を、複数の形式(CLI・HTTP・WebSocket)へ同時に出す |
 | 向くとき | | 結果の種類ごとに表示が大きく違う(成功/競合/部分成功) |
 
-- DRF の serializer がすでに Presenter の役割を持っているので、別に Presenter を作らない。
+- DRF の serializer は、ドメインモデルを選んだ機能では使わない(既定)。出力は view が Output を dict にして返すので、別に Presenter を作らない。serializer を使う場合は、serializer がその役割を持つ。
 - 方式 A でも依存性のルールは守れている(usecase は DRF を知らない)。Presenter がないこと
   自体は違反ではない。
 - 出力ポートの実装が 1 つしかないなら、制御が反転しただけで得るものがない。方式 A に戻す。
@@ -97,7 +97,7 @@ usecase が戻り値を返す方式(A)と、出力ポートに渡し usecase は
 | view ↔ usecase | 3(一方向) | view が usecase を直接 new してよい。差し替え不要 |
 | usecase ↔ リポジトリ | 4(完全) | テストで差し替える。DB を外せる価値が大きい |
 | usecase ↔ 外部 API | 4(完全) | 相手の都合で変わる。ACL を挟む |
-| usecase ↔ Presenter | 1〜2(作らない) | serializer で足りる |
+| usecase ↔ Presenter | 1〜2(作らない) | view が Output を dict にすれば足りる |
 | ドメイン ↔ 全部 | 4(何も依存しない) | ここだけは妥協しない |
 
 - `urls.py` → `views.py` → `usecases/` → `domain/` の一方向が保てていれば、Clean Architecture の

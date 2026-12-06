@@ -100,6 +100,7 @@ class CancelOrder:
 ## 4. 入出力は DTO — ドメインオブジェクトを外に出さない
 
 usecase の入口と出口の両方を DTO で塞ぐ。これが層の境界の実体。
+DTO の種類の分け方と変換の置き場所は [dto-domain-mapping](../dto-domain-mapping/SKILL.md)。
 
 ```python
 @dataclass(frozen=True, kw_only=True)
@@ -127,7 +128,7 @@ class CancelOrderOutput:
   `ValueError` が出るのは正常な経路(第 6 節で HTTP に変換する)。
 - 出力で集約をそのまま返すと、呼び出し側が `order.cancel()` を呼べてしまい、トランザクション
   境界の外でドメインの振る舞いが動く。
-- usecase は `Request` や serializer を受け取らない。DRF に依存すると、テストに HTTP が要る。
+- usecase は `Request` やリクエストの型(serializer・pydantic のモデル)を受け取らない。DRF に依存すると、テストに HTTP が要る。
 
 ## 5. 依存性注入と composition root
 
@@ -167,7 +168,7 @@ class CancelOrderOutput:
 
 | ディレクトリ | 中身 | 知ってよいもの |
 | --- | --- | --- |
-| `interfaces/` | Django view / serializer / URL | usecases、domain |
+| `interfaces/` | Django view / リクエストの型(pydantic など)/ URL | usecases、domain |
 | `usecases/` | ユースケース + DTO、`exceptions.py`(`OrderNotFound` など) | domain(Django は `transaction` だけ) |
 | `domain/` | エンティティ・値オブジェクト・集約・リポジトリ抽象 | stdlib だけ |
 | `infrastructure/` | リポジトリ実装 / Django モデル / EventBus 実装 / composition root | domain の抽象を実装する |

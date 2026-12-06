@@ -14,7 +14,7 @@ description: 外界と接続するアダプタ(インバウンドの入口と、
 
 HTTP view、管理コマンド、イベントハンドラ、cron / Celery のどの入口も、やることは 3 つ。
 
-1. 外部の入力を Command DTO に変換する
+1. 外部の入力を Command DTO に変換する(DTO の形と変換は [dto-domain-mapping](../dto-domain-mapping/SKILL.md))
 2. usecase を呼ぶ
 3. 結果を外部の形式に変換する
 
