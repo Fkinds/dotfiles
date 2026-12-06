@@ -83,13 +83,11 @@ def find_by_id_for_update(self, order_id: OrderId) -> Order | None:
     ...
 ```
 
-- `select_for_update()` は `atomic` の中で呼ぶ。外で呼ぶと `TransactionManagementError`。
 - ロックの有無はメソッド名で表し(`find_by_id_for_update`)、実装の詳細はリポジトリに閉じる。
   usecase からロックの仕組みが見えないようにする。
-- ロックを取る順序をコード全体で統一する(常に id の昇順など)。順序がばらばらだとデッドロック
-  する。
-- ロック中に外部 API を呼ばない。相手の遅延がそのままロック時間になる。
-- 待たずに諦める場合(ジョブキューの取り合いなど)は `nowait=True` / `skip_locked=True`。
+- 行ロックそのものの注意(`atomic` の中で呼ぶ、取る順序を揃える、ロック中に外部 API を呼ばない、
+  `nowait` / `skip_locked`)と、ロックの待ち時間の上限は
+  [db-transaction-concurrency](../db-transaction-concurrency/SKILL.md) 第 3・5 節。
 
 ## テスト
 

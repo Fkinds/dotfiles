@@ -187,6 +187,8 @@ DB から読み戻した集約は、migration、手作業の UPDATE、旧バー�
 - 競合が頻発するなら、集約が大きすぎる(第 3 節)。
 
 実装コード、競合時の対応、悲観的ロックの注意点、テストの書き方は [concurrency.md](concurrency.md)。
+集約に限らない同時実行(分離レベル、一意制約に任せた挿入、複数の行にまたがる規則、デッドロック)は
+[db-transaction-concurrency](../db-transaction-concurrency/SKILL.md)。
 
 ## チェックリスト
 

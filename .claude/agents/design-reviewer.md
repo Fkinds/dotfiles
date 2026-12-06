@@ -37,6 +37,11 @@ ddd-supple-design、clean-architecture-boundaries、adapter-design)の規則を�
    対象に GraphQL の API を呼ぶコード(`gql`・`graphql-request`・Apollo Client などのクライアント、
    `.graphql` のクエリ)があれば、`~/.claude/skills/adapter-design/graphql.md` を読み、
    アダプタの置き場所の観点にその規則も当てる。
+   対象に DB への書き込み(Django の `save()`・`create()`・`update()`・`get_or_create()`・
+   `update_or_create()`、Drizzle の `insert`・`update`・`delete`)か、トランザクションと行ロック
+   (`transaction.atomic`・`select_for_update`・`db.transaction`・`.for(`)があれば、
+   `~/.claude/skills/db-transaction-concurrency/SKILL.md` を読み、その規則も当てる。Drizzle なら
+   同じディレクトリの `drizzle.md` も読む。
 
 3. 下の観点を当てる。指摘は、注入されたスキルのどれかの規則に当たるものだけにする。どの規則にも
    当たらない一般論(Fowler のカタログの名前だけを挙げる、など)は報告しない。
@@ -52,10 +57,12 @@ ddd-supple-design、clean-architecture-boundaries、adapter-design)の規則を�
 | --- | --- | --- |
 | High | 責務の混在。1 つの変更が無関係な箇所へ波及する | solid-principles の SRP(変更させる人が 2 人以上)、fat view / fat model、component-design の循環 import |
 | High | 層と境界の破れ | 層を逆流する import、内側の層が外側の具象(ORM・HTTP クライアント)を直接使う、clean-architecture-boundaries の境界の強度と合わない作り |
+| High | 同時に走る別のトランザクションと食い違う書き込み | db-transaction-concurrency 第 2 節(確かめてから挿入するのに一意制約が無い、条件の列に一意制約の無い `get_or_create`、読んだ値を計算して書き戻す、複数の行にまたがる規則を制約・ロック・SERIALIZABLE のどれでも守っていない) |
 | Medium | 置換性と依存の向き | LSP(メソッドの無効化、`isinstance` 分岐)、DIP(usecase が具象を生成) |
 | Medium | 抽象の過不足 | OCP(同じ形の分岐が 2 箇所目に出たのに拡張点がない / 1 箇所の分岐に抽象がある)、差し替えていない抽象、ISP(使わないメソッドの強制)、引かなくてよい境界 |
 | Medium | アダプタの置き場所 | adapter-design の、リトライ・タイムアウト・認可・外部 API の型をどの層に置くか |
 | Medium | GraphQL の API の呼び方 | adapter-design/graphql.md(connection を最後まで辿らない、`errors` を見ずに `data` を使う、`@deprecated` に気付く仕組みが無い) |
+| Medium | ロックとトランザクションの持ち方 | db-transaction-concurrency 第 2〜5 節(`atomic` の中で `IntegrityError` を受けて続ける、ロックを取る順序がばらばら、ロックを持ったまま外部 API を呼ぶ、SERIALIZABLE にやり直しが無い) |
 | Low | クラスの純粋さと書き味 | class-purity(二段階初期化、意味の重なった `None`、コンストラクタの分岐)、ddd-supple-design(意図の読めない名前、隠れた副作用、フラグ引数) |
 
 - 規則は言語を問わずに当てる。Django 固有の項目(fat view、マルチテーブル継承)は Django の
@@ -67,8 +74,8 @@ ddd-supple-design、clean-architecture-boundaries、adapter-design)の規則を�
 次は扱わない。別の点検役やコマンドの担当です。
 
 - ドメインオブジェクト・usecase の判断の置き場所(ddd-domain-object-reviewer)、集約の境界と
-  永続化(ddd-aggregate-reviewer)、提供する HTTP API の設計(api-reviewer)、FSD と React
-  (frontend-reviewer)、テストの書き方(test-reviewer)
+  永続化と、集約のバージョンによる楽観的ロック(ddd-aggregate-reviewer)、提供する HTTP API の
+  設計(api-reviewer)、FSD と React(frontend-reviewer)、テストの書き方(test-reviewer)
 - 正しさのバグ(`/code-review`)、既存ヘルパーの再利用・簡素化・効率(`/simplify`)
 - TypeScript の型設計(ts-type-design-analyzer)、コメントのずれ(comment-analyzer)、
   例外の握り潰し(silent-failure-hunter)

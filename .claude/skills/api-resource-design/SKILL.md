@@ -1,6 +1,6 @@
 ---
 name: api-resource-design
-description: HTTP API(REST)のエンドポイントを設計する指針(URL、メソッドの使い分け、取り消しのような CRUD でない操作、部分更新、レスポンスの命名・null・ID・日時)。エンドポイントを足すとき、URL やメソッドに迷うとき、PUT と PATCH のどちらにするか決めるとき、操作を API にするとき、JSON の命名や null の扱い・ID の形を決めるときに使う。一覧は api-list-design、エラーは http-error-response、バージョンは api-lifecycle を使う。
+description: HTTP API(REST)のエンドポイントを設計する指針(URL、メソッドの使い分け、取り消しのような CRUD でない操作、部分更新、レスポンスの命名・null・ID・日時、関連するリソースの返し方)。エンドポイントを足すとき、URL やメソッドに迷うとき、PUT と PATCH のどちらにするか決めるとき、JSON の命名や null の扱い・ID の形を決めるとき、1 つの画面のために API を何度も呼んでいるときに使う。一覧は api-list-design、エラーは http-error-response、バージョンは api-lifecycle を使う。
 ---
 
 # エンドポイントの設計 (API Resource Design)
@@ -132,6 +132,47 @@ Content-Type: application/merge-patch+json
 - 日付だけの値(`2026-08-07`)と時刻付きの値を、同じフィールドに混ぜない。
 - ドメイン側での時刻の持ち方は [ddd-modeling-primitives](../ddd-modeling-primitives/SKILL.md)。
 
+## 6. 関連するリソースと呼び出しの回数
+
+1 つの画面を出すために、呼び出し側に API を何度も呼ばせない。ネットワーク越しの呼び出しは、
+1 回ごとの往復が中身の処理より高くつく(PoEAA の Remote Facade)。
+
+- 親に強く属する子(注文の明細)は、親のレスポンスに常に入れる。第 1 節で親の下に置く子と同じ線。
+- 別の集約(注文の顧客)は ID で返す。
+- 別の集約もまとめて取る必要があるときは、呼び出し側のデプロイで束ね方を選ぶ
+  ([api-lifecycle](../api-lifecycle/SKILL.md) の「当てる範囲」)。
+
+| 呼び出し側 | 束ね方 |
+| --- | --- |
+| API と同時にデプロイする(同じリポジトリの画面) | 画面用のエンドポイントを作ってよい。画面が変わったら、呼び出し側と一緒に直せる |
+| API と別にデプロイする | `include` で、展開したリソースを `included` に並べる。本体の形は変えない |
+| 記録が無い | 先に、どちらなのかを記録に書く(api-lifecycle の「当てる範囲」) |
+
+```http
+GET /orders/{id}?include=customer
+```
+
+```json
+{
+  "id": "01938f4e-7c1a-7d2b-9f00-3a5e8c1b2d40",
+  "customerId": "01938f2a-0b6e-7c55-8a10-6f2d9e4c7b11",
+  "lines": [{ "productId": "01938f30-2c4d-7e8f-9a01-b2c3d4e5f607", "quantity": 2 }],
+  "included": {
+    "customers": [{ "id": "01938f2a-0b6e-7c55-8a10-6f2d9e4c7b11", "name": "山田商店" }]
+  }
+}
+```
+
+- `include` を受け付けるエンドポイントは、`included` を常に出す。要求が無ければ `{}`(第 5 節)。
+  一覧でも同じ形にし、同じリソースは 1 回だけ並べる。
+- `include` に指定できる名前は、許可したものだけにする。許可していない名前は `400`
+  ([api-list-design](../api-list-design/SKILL.md) 第 2 節と同じ扱い)。展開は 1 段まで。
+- 別にデプロイする呼び出し側に、画面用のエンドポイントを出さない。特定の画面の都合が契約として
+  固まり、画面を直すたびに破壊的変更になる。
+- 標準は無い。JSON:API の `include` を参考にした形。Stripe の `expand[]` は ID の文字列を
+  オブジェクトに置き換えるので使わない。フィールドの型が値によって変わり、第 5 節の決まりと
+  ぶつかる。
+
 ## チェックリスト
 
 - [ ] URL がリソースを名詞で表し、動詞は CRUD でない操作だけにある
@@ -143,3 +184,4 @@ Content-Type: application/merge-patch+json
 - [ ] 値が無いフィールドを省略せず `null` で返し、0 件は `[]`
 - [ ] ID が文字列で、新しい ID は UUIDv7。DB の連番を外に出していない
 - [ ] 日時が RFC 3339 で、記録の時刻は UTC
+- [ ] 親に強く属する子は親に含め、別の集約は ID で返す。束ねるなら、同時にデプロイする呼び出し側には画面用のエンドポイント、別にデプロイする呼び出し側には `include`

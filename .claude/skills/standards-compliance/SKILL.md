@@ -74,6 +74,7 @@ Ecma、IANA の登録簿、Unicode、NIST。OWASP のような推奨集は標準
 | --- | --- | --- | --- |
 | アクセシビリティ | WCAG 2.2(ISO/IEC 40500:2025 も同じ内容) | 達成基準のレベル(A / AA)を決めて満たす。WCAG 3.0 はまだ Working Draft | [web-design-guidelines](../web-design-guidelines/SKILL.md) |
 | テスト | ISO/IEC/IEEE 29119 | テストケースの導出は 29119-4 の技法とカバレッジ基準で | [test-design-techniques](../test-design-techniques/SKILL.md) |
+| トランザクションの分離レベル | ISO/IEC 9075-2(SQL) | 分離レベルは、防ぐ現象(ダーティリード・反復不能読み取り・ファントム・直列化の異常)で定義される。同じ名前でも DB ごとに挙動が違う。PostgreSQL は READ UNCOMMITTED を READ COMMITTED として扱い、REPEATABLE READ でファントムも防ぐ | [db-transaction-concurrency](../db-transaction-concurrency/SKILL.md) |
 | 仕様を書くときの強さの語 | RFC 2119 / 8174 | 大文字の MUST / SHOULD / MAY のときだけ定義どおりの意味になる。日本語の仕様書では「しなければならない / すべきである / してもよい」の対応を冒頭で宣言する | — |
 
 ## 4. 現行版を確かめる

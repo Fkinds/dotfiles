@@ -1,12 +1,13 @@
 ---
 name: edit-conflict-control
-description: 画面を開いてから保存するまでのように、複数のリクエストにまたがる編集の競合を防ぐ指針(楽観的・悲観的オフラインロック)。編集画面で他の人の変更を上書きしてしまうとき、同じレコードを複数人が編集するとき、ETag / If-Match を使うか決めるとき、「編集中」の表示や編集ロックを入れるか迷うとき、座席や在庫の仮押さえを設計するときに使う。1 リクエスト内の同時更新は ddd-aggregate-repository-boundary を使う。
+description: 画面を開いてから保存するまでのように、複数のリクエストにまたがる編集の競合を防ぐ指針(楽観的・悲観的オフラインロック)。編集画面で他の人の変更を上書きしてしまうとき、同じレコードを複数人が編集するとき、ETag / If-Match を使うか決めるとき、「編集中」の表示や編集ロックを入れるか迷うとき、座席や在庫の仮押さえを設計するときに使う。1 回のトランザクションの中の同時更新は db-transaction-concurrency を使う。
 ---
 
 # 編集の競合を防ぐ (Offline Concurrency)
 
 読んでから書くまでの間に人が挟まる編集で、他の人の変更を黙って上書きしない。
 1 つのリクエストの中で起きる競合(読む → 変える → 保存する)は
+[db-transaction-concurrency](../db-transaction-concurrency/SKILL.md) と、集約のバージョンを扱う
 [ddd-aggregate-repository-boundary](../ddd-aggregate-repository-boundary/SKILL.md) の
 [concurrency.md](../ddd-aggregate-repository-boundary/concurrency.md) が扱う。ここは、
 その間に画面の表示とユーザーの思考時間が入る場合を扱う。用語は Fowler の PoEAA

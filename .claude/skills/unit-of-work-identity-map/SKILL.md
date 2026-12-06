@@ -14,6 +14,7 @@ Django ORM は Unit of Work も Identity Map も持たない。`save()` は呼�
 
 - トランザクションの境界は usecase → [ddd-application-layer](../ddd-application-layer/SKILL.md) 第 3 節
 - 1 トランザクション 1 集約、楽観ロック → [ddd-aggregate-repository-boundary](../ddd-aggregate-repository-boundary/SKILL.md)
+- 別のトランザクションとの競合(分離レベル、行ロック、一意制約) → [db-transaction-concurrency](../db-transaction-concurrency/SKILL.md)
 - 確定後のイベント配送 → [ddd-domain-events](../ddd-domain-events/SKILL.md)
 - `atomic` の入れ子、`on_commit` のテスト → [ddd-django-pitfalls](../ddd-django-pitfalls/SKILL.md) 第 4 節
 - 画面を開いてから保存するまでの競合 → [edit-conflict-control](../edit-conflict-control/SKILL.md)
@@ -165,7 +166,8 @@ def close_month(member_id: int, today: date) -> None:
 - `F()` を属性に代入して `save()` したあと、その属性は式のまま残る。値として使う前に
   `refresh_from_db()` する。
 - `select_for_update()` は他のトランザクションを待たせるだけで、同じ処理の中の 2 つの
-  コピーを 1 つにはしない。
+  コピーを 1 つにはしない。行ロックの使い方は
+  [db-transaction-concurrency](../db-transaction-concurrency/SKILL.md) 第 3 節。
 - `order.customer` はインスタンスごとにキャッシュされる。
   `Customer.objects.get(pk=order.customer_id)` で取ったものは別のコピー。
 

@@ -79,13 +79,17 @@ API の入口が、呼び出し側から見て正しく使える形になって�
 | Medium | 許可していない絞り込みや並べ替えを、エラーにせず黙って無視する | api-list-design 第 2・3 節 |
 | Medium | 流量の超過が 429 と `Retry-After` で返らない | api-reliability 第 1 節 |
 | Medium | OpenAPI の定義と実装がずれている。廃止を `Deprecation` / `Sunset` で告知していない | api-lifecycle 第 3・4 節 |
+| Medium | 別にデプロイする呼び出し側に、画面用のエンドポイントを出している。ID の文字列をオブジェクトに置き換えて展開している | api-resource-design 第 6 節 |
 | Low | 値が無いフィールドを省略する。0 件を `null` で返す | api-resource-design 第 5 節 |
+| Low | 親に強く属する子を、別の呼び出しでしか取れない | api-resource-design 第 6 節 |
 | Low | URL に CRUD でない操作以外の動詞がある。2 段以上の入れ子 | api-resource-design 第 1・3 節 |
 
 - 既存の決まりが標準と違うとき(ULID の ID、DRF の既定のエラー形式など)は、新しいエンドポイントで
   既存に合わせたことを指摘にしない。既存の決まりそのものを「既存の指摘」に Low で 1 行だけ挙げ、
   直し方の案に「直さない」も書く。直すと、呼び出し側から見て破壊的変更になることがある。
 - api-lifecycle 第 1〜3 節は、手順 2 の表で当てると決めた app にだけ当てる。
+- 画面用のエンドポイントの指摘(api-resource-design 第 6 節)は、記録が `別にデプロイする` の app に
+  だけ出す。
 
 次は扱わない。別の点検役やコマンドの担当です。
 
