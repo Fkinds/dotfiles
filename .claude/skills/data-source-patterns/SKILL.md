@@ -128,10 +128,11 @@ def overdue_loans(today: date) -> list[LoanModel]:
 | Serialized LOB | JSON 列(上の JSON 列の条件) | 中身で検索・集計しない |
 | Identity Field | ドメインの識別子と DB の主キーを分けるか、採番者を決める | [ddd-modeling-primitives](../ddd-modeling-primitives/SKILL.md) |
 
-- Class Table Inheritance を避けるのは、`Parent.objects` から子の列が見えず、親だけを
-  更新したつもりが子と食い違うため。継承が DB の都合で必要なら、型ごとの 1:1 テーブルを
-  明示的に書き、リポジトリ実装が両方を読み書きする。
-- `ManyToManyField` の自動中間テーブルは、後から属性を足せず、行の削除と追加が不可視になる。
+- Class Table Inheritance を避けるのは、子を読むたびに親との JOIN が入り、親のクエリでは
+  子の列が見えず、ドメインの継承関係が暗黙の 1:1 として DB に漏れるため。継承が DB の都合で
+  必要なら、型ごとの 1:1 テーブルを明示的に書き、リポジトリ実装が両方を読み書きする。
+- `ManyToManyField` の自動中間テーブルは、属性を足すには `through` への作り替え(migration)が
+  要り、`add` / `set` が行の増減を隠す。
   集約の中の関連は `through` を明示するか、子の集まりとして持つ。
 
 それぞれの実装例(列への展開、JSON 列のバージョン、子の全置換と差分更新、状態ごとの型と
