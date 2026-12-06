@@ -80,10 +80,11 @@ for e in events:
 | --- | --- | --- |
 | ドメインの不変条件 | `__post_init__`(ドメイン層) | 業務ルール。唯一の正 |
 | DB 制約(`unique`、`NOT NULL`、FK) | migration | 最後の砦。データ破損を防ぐ |
-| 入力バリデーション | serializer / form | 形式(型・必須・長さ)だけ |
+| 入力バリデーション | 入口のリクエストの型(pydantic / serializer / form) | 形式(型・必須・長さ)だけ |
 
-- **業務ルール(「出荷済みなら取り消せない」)は serializer に書かない。** DRF では `validate_*`
-  に書きがちだが、serializer は形式だけを見て、値オブジェクトへの変換で業務ルールが効くようにする。
+- **業務ルール(「出荷済みなら取り消せない」)は入口の型に書かない。** DRF の `validate_*` や
+  pydantic の validator に書きがちだが、入口の型は形式だけを見て、値オブジェクトへの変換で
+  業務ルールが効くようにする。
 - `full_clean()` は永続化モデルの検証なので、ドメインの検証の代わりにしない。
 
 ## 6. 遅延読み込みが層を貫通する
@@ -137,7 +138,7 @@ grep -rn "^from django\|^import django\|^from rest_framework" --include="*.py" s
 - [ ] QuerySet / Manager に業務ルールがない(判定は集約、絞り込みは query service)
 - [ ] `ATOMIC_REQUESTS` が False で、`atomic` のネストで例外を握り潰していない
 - [ ] `on_commit` の検証に `captureOnCommitCallbacks` かフェイクを使っている
-- [ ] 業務ルールが serializer / `full_clean()` に二重化していない
+- [ ] 業務ルールが入口の型(serializer / pydantic)や `full_clean()` に二重化していない
 - [ ] ドメインオブジェクトが Django モデルを保持せず、ドメイン層のテストに `django_db` が要らない
 - [ ] migration からドメインのコードを呼んでいない
 - [ ] ドメイン層に `django` / `rest_framework` の import がなく、現在時刻と設定値を引数で受け取っている
