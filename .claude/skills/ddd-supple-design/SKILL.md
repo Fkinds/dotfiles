@@ -73,6 +73,30 @@ def ship(self, *, shipped_at: datetime) -> "Order":
 輪郭は最初から見えないので、リファクタリングを繰り返して、変更が 1 箇所に収まる形に近づける。
 集約の境界も同じ考え方([ddd-aggregate-repository-boundary](../ddd-aggregate-repository-boundary/SKILL.md))。
 
+### 「いない・無い」に業務上の振る舞いがあるなら型にする (Special Case)
+
+同じ `if x is None` が複数の呼び出し側に出て、どこも同じ既定の扱いをしているなら、
+「無い」を表す型を作り、同じインターフェースで返す。
+
+```python
+class DiscountPolicy(Protocol):
+    def apply(self, subtotal: Money) -> Money: ...
+
+@dataclass(frozen=True)
+class NoDiscount:
+    def apply(self, subtotal: Money) -> Money:
+        return subtotal   # 割引なしとは「そのまま返す」こと。呼び出し側に分岐が要らない
+```
+
+- 作る条件は、「無い」ときの振る舞いが業務の言葉で言えること(割引なし・ゲスト・未契約)。
+  言えないなら `None` のまま([class-purity](../class-purity/SKILL.md) 第 5 節)。
+- 「見つからない」は Special Case にしない。存在しない集約を何もしない顔で返すと、
+  失敗が黙って通る。404 に当たるものは例外にする
+  ([operation-result-design](../operation-result-design/SKILL.md) 第 2 節)。
+- 特殊ケースの型はドメイン層に置き、リポジトリや DB の都合(行が無い)で生み出さない。
+- 呼び出し側が `isinstance(x, NoDiscount)` で見分け始めたら、分岐が戻っている。
+  見分ける必要があるなら、それは別の概念か、`None` のほうが正しい。
+
 ## 5. 独立したクラス (Standalone Classes)
 
 値オブジェクトは、他のドメイン概念を知らずに読み切れる形にする。
@@ -115,5 +139,6 @@ def ship(self, *, shipped_at: datetime) -> "Order":
 - [ ] 問い合わせが状態を変えない。フィールドが `tuple` / `frozenset` で、`list` / `dict` を持っていない
 - [ ] 事前条件がガード節にあり、`assert` ではなく `raise` を使っている。不変条件は `__post_init__`
 - [ ] クラスの分割が変更理由で決まり、引数のフラグで振る舞いを切り替えていない
+- [ ] 同じ `None` 分岐が繰り返され、「無い」の振る舞いが言えるなら Special Case の型にした。「見つからない」は例外のまま
 - [ ] 値オブジェクトが単体で読める(他のドメインクラスへの依存が少ない)
 - [ ] 適用対象をコアドメインと変更が頻繁な箇所に絞っている
