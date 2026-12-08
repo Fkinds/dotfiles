@@ -118,7 +118,7 @@ max_width = int(sys.argv[2])
 
 PROJECTS = os.path.expanduser('~/.claude/projects')
 CACHE = os.path.expanduser('~/.claude/cache/agent-dashboard.json')
-MAX_ITEMS = 3    # 下段に並べる名前の上限
+MAX_ITEMS = 3    # 履歴として並べる名前の上限(稼働中のサブエージェントには掛けない)
 KEEP = 20        # キャッシュに残す履歴の件数
 RUNNING_SEC = 20 # サブエージェントの transcript がこの秒数内に更新されていたら稼働中とみなす
 
@@ -208,7 +208,11 @@ def subagent_running(session_id):
 
 
 def tally(names):
-    """出現順を保ったまま重複を畳んで `name x2` にする。"""
+    """出現順を保ったまま重複を畳んで `name x2` にする。
+
+    稼働中のものは件数で切らない。黙って消えると走っていないように見えるので、
+    溢れた分は行末の … に任せる。
+    """
     ordered = []
     for name in names:
         for i, (existing, count) in enumerate(ordered):
@@ -217,7 +221,7 @@ def tally(names):
                 break
         else:
             ordered.append((name, 1))
-    return [n if c == 1 else '%s x%d' % (n, c) for n, c in ordered[:MAX_ITEMS]]
+    return [n if c == 1 else '%s x%d' % (n, c) for n, c in ordered]
 
 
 def latest_unique(names):
