@@ -1,6 +1,6 @@
 ---
 name: creating-stacked-prs
-description: スタック PR をこの環境のルールで作るための上乗せ指針。gh stack submit で PR を作るとき、スタックの PR を ready for review にするとき、スタックの PR にタイトルや本文を入れるときに使う。gh-stack のコマンド自体は公式の gh-stack スキル、PR の分け方の計画は micro-pr を使う。
+description: スタック PR をこの環境のルールで作るための上乗せ指針。前の PR に依存する PR を続けて出すとき(「次の PR を作って」「PR を複数出す」)、gh stack submit で PR を作るとき、スタックの PR を ready for review にするとき、スタックの PR にタイトルや本文を入れるときに使う。gh-stack のコマンド自体は公式の gh-stack スキル、PR の分け方の計画は micro-pr を使う。
 allowed-tools:
   - Bash(gh *)
   - Bash(jq *)
@@ -12,7 +12,10 @@ allowed-tools:
 init / add / submit / rebase / sync / merge の詳細、非対話フラグ、レイヤ設計は
 そちらに従う。ここはその上に乗せる、この環境固有のルールだけ。
 
-対象は `gh stack submit` で PR を作るとき。単発の PR には関係しない。
+前の PR に依存する PR を 2 本以上出すときは、`gh pr create` ではなく gh stack で出す。
+`gh pr create` で積むと、下の PR がマージされたあとの base の付け替えとリベースを手で追う
+ことになる。互いに依存しない PR は、それぞれ trunk から切って `gh pr create` で出す。積むと、
+無関係な下の PR のマージを待つことになる。単発の PR には関係しない。
 
 どう分けるか(PR の単位、行数、積む順序)は [micro-pr](../micro-pr/SKILL.md)。
 ここは分け終えたあとの出し方だけを扱う。
