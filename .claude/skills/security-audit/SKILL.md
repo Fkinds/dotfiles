@@ -52,7 +52,7 @@ description: リポジトリ全体のセキュリティ点検を security-audito
 - 既存の Issue と PR を検索し(`gh issue list -R <owner>/<repo> --state all --search <語>`、
   `gh pr list -R <owner>/<repo> --state all`)、重複や、既存の PR で解消済みのものを見つける。
 - 確かめた指摘を [refute-claims](../refute-claims/SKILL.md) にかける。誤検知を Issue に
-  すると、無い脆弱性が記録に残る。崩れた指摘は起票の候補から外し、一覧の下に反証の根拠と
+  すると、無い脆弱性が記録に残る。反証ありの指摘は起票の候補から外し、一覧の下に反証の根拠と
   並べる。
 
 ### 4. 一覧を見せて承認をもらう
