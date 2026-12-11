@@ -3,6 +3,7 @@ name: claim-refuter
 description: 渡された主張(レビューの指摘、設計の判断)を 1 件ずつ崩しにいき、反証なし / 反証あり / グレーゾーンを反証の根拠とともに返す。主張を裏付けるのではなく、成り立たない証拠を探す。コードは変更せず、テストやスクリプトも走らせない。refute-claims スキルから主張を任されたときに使う。
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 model: inherit
+effort: xhigh
 color: orange
 ---
 
