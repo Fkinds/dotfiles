@@ -1,6 +1,6 @@
 ---
 name: exception-design
-description: 例外を使うと決めた後の設計指針。例外クラスをどう作るか決めるとき、ValueError だけで足りなくなったとき、リポジトリや外部 API クライアントが失敗をどの型で伝えるか決めるとき、エラー型をどこに置くか迷うとき、エラーコードを API で返したいとき、例外メッセージをそのまま画面に出していいか迷うとき、同じエラーが何度もログに出るときに使う。例外にするか値で返すかは operation-result-design、API のエラー形式は http-error-response を使う。
+description: 例外を使うと決めた後の設計指針。例外クラスをどう作るか決めるとき、ValueError だけで足りなくなったとき、リポジトリや外部 API クライアントが失敗をどの型で伝えるか決めるとき、エラー型をどこに置くか迷うとき、エラーコードを API で返したいとき、エラーコードやログレベルを例外に持たせるか迷うとき、エラーコードの付け忘れを型で止めたいとき、例外メッセージをそのまま画面に出していいか迷うとき、同じエラーが何度もログに出るときに使う。例外にするか値で返すかは operation-result-design、API のエラー形式は http-error-response を使う。
 ---
 
 # 例外設計 (Exception Design)
@@ -28,19 +28,27 @@ HTTP への変換方針は [ddd-application-layer](../ddd-application-layer/SKIL
 ## 2. 基底クラスと階層
 
 ```python
+class DomainErrorCode(StrEnum):
+    DOMAIN_ERROR = "domain_error"
+    INVARIANT_VIOLATION = "invariant_violation"
+    INSUFFICIENT_BALANCE = "insufficient_balance"
+
+
 class DomainError(Exception):
     """すべてのドメイン例外の基底。ドメイン層は stdlib のみなので Exception を継承する。"""
 
-    code: str = "domain_error"
+    code: ClassVar[DomainErrorCode] = DomainErrorCode.DOMAIN_ERROR  # この型自身のコード
+
+    def __init_subclass__(cls, *, code: DomainErrorCode, **kwargs: object) -> None:
+        super().__init_subclass__(**kwargs)
+        cls.code = code
 
 
-class InvariantViolation(DomainError):
+class InvariantViolation(DomainError, code=DomainErrorCode.INVARIANT_VIOLATION):
     """不変条件の違反。構築時・遷移時に送出する。"""
 
 
-class InsufficientBalance(InvariantViolation):
-    code = "insufficient_balance"
-
+class InsufficientBalance(InvariantViolation, code=DomainErrorCode.INSUFFICIENT_BALANCE):
     def __init__(self, *, required: Money, available: Money) -> None:
         super().__init__(f"残高不足: 必要 {required}, 残高 {available}")
         self.required = required
@@ -55,6 +63,29 @@ class InsufficientBalance(InvariantViolation):
   引数で渡す。
 - ドメイン層は stdlib のみなので、基底も自前で定義する
   ([ddd-domain-object-completeness](../ddd-domain-object-completeness/SKILL.md))。
+- **`code` はサブクラスに継承させず、すべての型に自分で渡させる。** 親のコードを黙って
+  受け継ぐと、付け忘れた型が汎用のコードを外に出し、後で個別のコードを付けたときに公開済みの
+  コードが変わる(第 4 節)。分類の基底も直接送出されるので、自分のコードを持つ。
+- `code` の型は `StrEnum` にする。公開するコードの一覧が 1 か所に揃い、`str` として第 5 節の
+  対応表を引ける(`StrEnum` は Python 3.11 以降)。列挙は例外と同じファイルに置く(第 3 節の表)。
+  コンテキストが複数あるなら列挙もコンテキストごとに分け、共有する根の基底は `code` を
+  `StrEnum` で受ける。全コンテキストのコードを 1 つの列挙に集めると、共有カーネルが育つ
+  ([ddd-bounded-context](../ddd-bounded-context/SKILL.md) 第 4 節)。
+
+### `code` の付け忘れは `__init_subclass__` で止める
+
+上の形は、`code` を渡し忘れた型を、mypy と pyright はクラス定義の行で、実行時は import の
+時点で止める。次の形は、どこかで付け忘れを素通しするので使わない。
+
+| 形 | 素通しするところ |
+| --- | --- |
+| 基底にデフォルト値を置き、サブクラスで上書きする | 付け忘れた型が、基底のコードを黙って出す |
+| 基底に `code: ClassVar[...]` と宣言だけ書く | 型検査器は止めない。境界で読んだ時点で `AttributeError` |
+| `ABC` の抽象プロパティを、サブクラスはクラス属性で実装する | pyright が、正しく実装したサブクラスまでエラーにする(mypy は通す) |
+| `ABC` の抽象プロパティを、サブクラスも `@property` で実装する | 型検査器が止めるのは型を直接生成する箇所だけで、`type[...]` 経由の生成は止めない |
+
+`ABC` の 2 つの形は、実行時には止まらない。例外の生成は `BaseException.__new__` を通り、
+抽象メンバーの検査を経ないため。
 
 ## 3. 層ごとに例外を分ける
 
@@ -68,12 +99,18 @@ class InsufficientBalance(InvariantViolation):
 
 ```python
 # usecases/exceptions.py
+class ApplicationErrorCode(StrEnum):
+    APPLICATION_ERROR = "application_error"
+    ORDER_NOT_FOUND = "order_not_found"
+
+
 class ApplicationError(Exception):
-    code: str = "application_error"
+    code: ClassVar[ApplicationErrorCode] = ApplicationErrorCode.APPLICATION_ERROR
+    # __init_subclass__ は DomainError と同じ
 
 
-class OrderNotFound(ApplicationError):
-    code = "order_not_found"
+class OrderNotFound(ApplicationError, code=ApplicationErrorCode.ORDER_NOT_FOUND):
+    pass
 ```
 
 - 「見つからない」はドメイン例外にしない。集約が存在しないのは業務ルールの違反ではなく、
@@ -114,6 +151,28 @@ class OrderNotFound(ApplicationError):
   ([ddd-domain-events](../ddd-domain-events/SKILL.md) のイベントと同じ扱い)。
 - コンテキストは属性で持ち、`str(e)` をパースさせない。
 - 例外はログにもレスポンスにも出るので、秘密情報を入れない。
+
+### 境界が読む値は、何に合わせて変わるかで置き場所を分ける
+
+例外ハンドラなどの境界が例外ごとに読む値は、例外に持たせるか境界で引くかを、その値を
+変えさせる人で決める([solid-principles](../solid-principles/SKILL.md) の単一責任)。
+
+| 値 | 置き場所 | 何に合わせて変わるか |
+| --- | --- | --- |
+| `code` | 例外(第 2 節) | 例外の意味。公開契約として例外と一緒に決まる |
+| 再試行の可否 | 例外の分類の基底(型) | 失敗の性質。呼び出し側は `except` で分岐する([operation-result-design](../operation-result-design/SKILL.md) 第 5 節) |
+| HTTP ステータス | 境界の対応表(第 7 節) | HTTP での届け方 |
+| ログの重さ | 境界(第 8 節) | アラートの運用 |
+
+- 境界に置いた値をコードごとに変えるときは、境界でコードを `match` で列挙し、最後の
+  `case _:` に `assert_never(code)` を置く。コードを足して境界を直し忘れると、mypy も
+  pyright も止める。例外に持たせなくても、付け忘れは静的に止められる。
+- コンテキストが複数あり、1 つのハンドラで受けるときは、網羅をコンテキストごとの関数で取る。
+  ハンドラがどのコンテキストの関数へ振り分けるかは、型検査では網羅されない(根の基底の `code`
+  は `StrEnum` で、各コンテキストの列挙の和に閉じられない)。振り分けに漏れたコードは層の既定
+  (第 8 節)に落とし、警告を出して気付けるようにする。
+- ログの重さには標準ライブラリ `logging` のレベル(`logging.WARNING` など)を使う。
+  `logger.log()` にそのまま渡せ、値の集合を新しく決めずに済む。
 
 ## 5. メッセージの向き先を分ける
 
@@ -174,7 +233,8 @@ _STATUS = {
 - 捕まえて再送出するときはログを出さない。上流で出る。
 - 握り潰すときだけは、理由つきでログを出す。
 - ドメイン例外(業務ルールの違反)は `warning`、技術的失敗は `error` を目安にする。業務的に
-  正常な失敗を `error` で出すと、アラートが鳴り続けて本当の障害が埋もれる。
+  正常な失敗を `error` で出すと、アラートが鳴り続けて本当の障害が埋もれる。コードごとに
+  変えるときは、第 4 節のとおり境界でコードを列挙して引く。
 
 ## チェックリスト
 
@@ -183,7 +243,9 @@ _STATUS = {
 - [ ] 層ごとに基底が分かれ、「見つからない」がドメイン例外になっていない
 - [ ] インフラ起因の例外を原則ラップし、専用型はポートと同じ位置にある
 - [ ] インフラ実装が、ポート契約にない内側のエラー型を自分で構築していない
+- [ ] すべての型が自分の `code` を `__init_subclass__` で渡し、継承やデフォルト値で埋めていない
 - [ ] `code` とコンテキストの属性を持ち、メッセージ文字列で分岐していない。秘密情報がない
+- [ ] 境界が読む値(再試行の可否・HTTP ステータス・ログの重さ)の置き場所を、何に合わせて変わるかで分けた
 - [ ] ユーザー向けの文言を `code` から引いている
 - [ ] 翻訳時に `raise ... from e` で原因を保持している
 - [ ] 変換が exception handler の 1 か所に集約され、未知の例外は 500 で落としている
