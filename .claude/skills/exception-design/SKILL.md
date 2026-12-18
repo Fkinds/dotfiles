@@ -156,9 +156,8 @@ _STATUS = {
 
 - 層の基底クラスで拾い、必要なものだけ個別に上書きする。
 - 未知の例外は 500 にして落とす。握り潰して 200 を返さない。
-- リトライの可否も返すと、呼び出し側が判断できる
-  ([operation-result-design](../operation-result-design/SKILL.md))。分類の詳細は
-  [ddd-application-layer](../ddd-application-layer/SKILL.md) 第 6 節。
+- リトライの可否も返すと、呼び出し側が判断できる。分類は
+  [operation-result-design](../operation-result-design/SKILL.md) 第 5 節。
 
 ## 8. ログは境界で 1 回だけ
 
