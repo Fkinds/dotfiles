@@ -119,7 +119,7 @@ Claude に開かせると右端に出る。
 | --- | --- | --- |
 | 着手前の把握 | `impact-analyzer` `domain-model-extractor` `characterization-test-writer` | — |
 | 設計・実装 | — | `grilling`、設計の各スキル(DDD / クリーンアーキテクチャ / FSD / Web API) |
-| テスト | `pr-test-analyzer` | `test-design-techniques` `ddd-testing-strategy` `test-harness` |
+| テスト | `pr-test-analyzer` | `test-design-techniques` `ddd-testing-strategy` `test-harness` `guarantee-map` |
 | PR 前の自己レビュー | `design-review` が束ねる: `design-reviewer` `ddd-domain-object-reviewer` `ddd-aggregate-reviewer` `api-reviewer` `frontend-reviewer` `test-reviewer`<br>単独で使う: `comment-analyzer` `silent-failure-hunter` `ts-type-design-analyzer` `django-migration-reviewer` | `design-review`(PR の前に hook が求める) `/code-review` `/simplify` |
 | PR・CI | — | `micro-pr` `creating-stacked-prs` `/ship` `/steward` |
 | 保守 | `security-auditor` | `security-audit` |
