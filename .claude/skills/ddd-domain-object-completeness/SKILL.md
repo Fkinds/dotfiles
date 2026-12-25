@@ -134,6 +134,8 @@ class Order(Entity):
 
 ルールを持つ値は、裸の `str` / `int` ではなく `Enum`・`frozenset`・小さな値オブジェクト
 (`Email`・`Isbn`・`Money`)で表す。ルールを型に押し込めば、すべての呼び出し側がそれを継承する。
+型・構築時の検査・DB の制約のどれが、どの経路で違反を止めているかを比べるときは
+[guarantee-map](../guarantee-map/SKILL.md)。
 
 ## チェックリスト
 

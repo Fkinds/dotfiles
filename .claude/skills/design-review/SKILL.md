@@ -1,6 +1,6 @@
 ---
 name: design-review
-description: 変更したコードの設計を、物差しの違う点検役(共通の設計、DDD のドメインオブジェクトと集約、提供する HTTP API、FSD と React、テストの書き方)に並列で点検させ、指摘を 1 つの表にまとめて見せ、承認されたものだけを直す。「責務を見直して」「コードスメルを見て」「設計の観点でレビューして」「DDD の観点で見て」「API の設計を見て」と言われたとき、PR を作る前、クラスやモジュールが肥大化した変更をレビューするときに使う。バグの点検は code-review、再利用・簡素化・効率は simplify を使う。
+description: 変更したコードの設計を、物差しの違う点検役(共通の設計、DDD のドメインオブジェクトと集約、提供する HTTP API、FSD と React、テストの書き方、何が何を担保しているか)に並列で点検させ、指摘を 1 つの表にまとめて見せ、承認されたものだけを直す。「責務を見直して」「コードスメルを見て」「設計の観点でレビューして」「DDD の観点で見て」「API の設計を見て」と言われたとき、PR を作る前、クラスやモジュールが肥大化した変更をレビューするときに使う。バグの点検は code-review、再利用・簡素化・効率は simplify を使う。
 allowed-tools:
   - Bash(git status *)
   - Bash(git diff *)
@@ -14,7 +14,7 @@ allowed-tools:
 物差しごとに分けた読み取り専用のサブエージェントに任せ、主会話の文脈には指摘だけを残す。
 
 バグは `/code-review`、既存ヘルパーの再利用・簡素化・効率は `/simplify` が見る。ここは
-責務と構造に絞る。
+責務と構造、何が何を担保しているかに絞る。
 
 PR を作るコマンド(`gh pr create` / `gh stack submit`)は、そのブランチで design-review を
 走らせるまで hook(`~/.claude/hooks/design-review-gate.sh`)が止める。
@@ -48,6 +48,7 @@ PR を作るコマンド(`gh pr create` / `gh stack submit`)は、そのブラ�
    | `api-reviewer` | URL とメソッド、レスポンスの形、一覧、エラー、時間のかかる処理、再送と編集の競合、破壊的変更 | 対象に、自分たちが提供する HTTP API の入口がある(DRF の view・serializer・`urls.py`・router、FastAPI や Hono のルート、Next.js の route handler、OpenAPI の定義) |
    | `frontend-reviewer` | FSD のレイヤー、React のコンポーネント | 対象に、React を依存に持つ `package.json` の下の `.ts` / `.tsx` / `.js` / `.jsx` がある |
    | `test-reviewer` | テストの書き方 | 対象にテストのファイルがある |
+   | `guarantee-reviewer` | 何が何を担保しているか(性質ごとの止まる段階と素通し、穴、見かけだけの担保、二重の担保、PR を止めていない検査) | 対象にコード(テストと migration を含む)か、CI・テストランナー・型検査・lint の設定がある |
 
    業務ロジックの形は、機能(Django app・境界づけられたコンテキスト)ごとに次の順で決める
    ([domain-logic-patterns](../domain-logic-patterns/SKILL.md) 第 6 節)。
