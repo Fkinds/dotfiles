@@ -93,6 +93,7 @@ ReviewResult = Approved | Rejected
   `Ok` / `Err` からは業務の意図が読めない。業務の言葉で名付けた型を並べる。Python では加えて、
   型チェッカとの相性が悪く、`match` も冗長になる。
 - `None` を「該当なし」と「エラー」の両方に使わない。呼び出し側で区別できない。
+- TypeScript での方式 B の書き方は [typescript.md](typescript.md)。
 
 ## 4. ステータスは軸ごとに別フィールドで持つ
 

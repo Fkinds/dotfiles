@@ -1,6 +1,6 @@
 ---
 name: ddd-domain-object-completeness
-description: ドメインオブジェクト(エンティティ・値オブジェクト・集約)を常に完全かつ妥当な状態に保つ(Always-Valid)ための設計指針。ドメイン層を設計・レビューするとき、不変条件・バリデーション・ドメインの振る舞いの置き場所に迷ったとき、ドメインモデル貧血症(Anemic Domain Model)を直すときに使う。前提は Python 標準ライブラリの dataclasses。コンストラクタの書き方は class-purity、状態とフラグは ddd-state-transition を使う。
+description: ドメインオブジェクト(エンティティ・値オブジェクト・集約)を常に完全かつ妥当な状態に保つ(Always-Valid)ための設計指針。ドメイン層を設計・レビューするとき、不変条件・バリデーション・ドメインの振る舞いの置き場所に迷ったとき、ドメインモデル貧血症(Anemic Domain Model)を直すときに使う。前提は Python の dataclasses で、TypeScript での書き方も持つ。コンストラクタの書き方は class-purity、状態とフラグは ddd-state-transition を使う。
 ---
 
 # DDD: ドメインオブジェクトの完全性 (Domain Object Completeness)
@@ -9,7 +9,8 @@ description: ドメインオブジェクト(エンティティ・値オブジェ
 保つための、このリポジトリでの書き方。
 
 前提は Python 標準ライブラリの `dataclasses`(`kw_only=True` は 3.10 以降)。ドメイン層は
-stdlib だけに依存し、Django にも外部ライブラリにも依存しない。
+stdlib だけに依存し、Django にも外部ライブラリにも依存しない。TypeScript で書くときは
+[typescript.md](typescript.md)。
 
 関連: 組み立てる側は [ddd-application-layer](../ddd-application-layer/SKILL.md)、
 金額・時間・識別子・数量は [ddd-modeling-primitives](../ddd-modeling-primitives/SKILL.md)、

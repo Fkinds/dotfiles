@@ -11,6 +11,7 @@ description: 例外を使うと決めた後の設計指針。例外クラスを�
 HTTP への変換方針は [ddd-application-layer](../ddd-application-layer/SKILL.md) 第 6 節、変換後の
 レスポンス本体の形式は [http-error-response](../http-error-response/SKILL.md)、API へ出すときに
 従う標準と規格の現行版の確かめ方は [standards-compliance](../standards-compliance/SKILL.md)。
+TypeScript で書くときは [typescript.md](typescript.md)。
 
 > 他の DDD スキルのコード例は、簡潔さのため `raise ValueError(...)` と書いている。実プロジェクト
 > では、以下の階層に置き換える。意味は同じ(不変条件の違反)で、型が具体的になる。

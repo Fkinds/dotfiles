@@ -1,6 +1,6 @@
 ---
 name: class-purity
-description: クラスを純粋に保つ指針。純粋とは、オブジェクトの中身と振る舞いがフィールドと引数だけで決まること。Python のクラスを書く・レビューするとき、コンストラクタに検証以外の分岐を書こうとしているとき、後で埋める None や二段階初期化があるとき、プライベートメソッドや classmethod の使い方に迷うとき、コードスメルを「将来困る」以外の言葉で説明したいときに使う。不変条件そのものの置き場所は ddd-domain-object-completeness を使う。
+description: クラスを純粋に保つ指針。純粋とは、オブジェクトの中身と振る舞いがフィールドと引数だけで決まること。Python や TypeScript のクラスを書く・レビューするとき、コンストラクタに検証以外の分岐を書こうとしているとき、後で埋める None や二段階初期化があるとき、プライベートメソッドや classmethod の使い方に迷うとき、コードスメルを「将来困る」以外の言葉で説明したいときに使う。不変条件そのものの置き場所は ddd-domain-object-completeness を使う。
 ---
 
 # クラスの純粋性 (Class Purity)
@@ -15,6 +15,7 @@ Django の Model / Form / Serializer は構築をフレームワークが握る�
 (モデルにロジックを持たせるかは [data-source-patterns](../data-source-patterns/SKILL.md))。
 ドメイン層では [ddd-domain-object-completeness](../ddd-domain-object-completeness/SKILL.md)
 (frozen な値オブジェクト、構築時の検証)と併せて使う。前提は Python の `dataclasses`。
+TypeScript で書くときは [typescript.md](typescript.md)。
 
 関連スキル:
 
