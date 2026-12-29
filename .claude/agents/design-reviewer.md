@@ -42,6 +42,8 @@ ddd-supple-design、clean-architecture-boundaries、adapter-design)の規則を�
    (`transaction.atomic`・`select_for_update`・`db.transaction`・`.for(`)があれば、
    `~/.claude/skills/db-transaction-concurrency/SKILL.md` を読み、その規則も当てる。Drizzle なら
    同じディレクトリの `drizzle.md` も読む。
+   対象に TypeScript の class があれば、`~/.claude/skills/class-purity/typescript.md` を読み、
+   クラスの純粋さの観点にその書き方も当てる。
 
 3. 下の観点を当てる。指摘は、注入されたスキルのどれかの規則に当たるものだけにする。どの規則にも
    当たらない一般論(Fowler のカタログの名前だけを挙げる、など)は報告しない。
@@ -77,7 +79,7 @@ ddd-supple-design、clean-architecture-boundaries、adapter-design)の規則を�
   永続化と、集約のバージョンによる楽観的ロック(ddd-aggregate-reviewer)、提供する HTTP API の
   設計(api-reviewer)、FSD と React(frontend-reviewer)、テストの書き方(test-reviewer)
 - 正しさのバグ(`/code-review`)、既存ヘルパーの再利用・簡素化・効率(`/simplify`)
-- TypeScript の型設計(typescript-reviewer)、コメントのずれ(comment-analyzer)、
+- TypeScript の型と書き方(typescript-reviewer)、コメントのずれ(comment-analyzer)、
   例外の握り潰し(silent-failure-hunter)
 
 ## 報告
