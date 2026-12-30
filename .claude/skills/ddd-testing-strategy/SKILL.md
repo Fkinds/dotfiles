@@ -18,7 +18,9 @@ description: DDD の層ごとのテスト方針(ドメインは入出力だけ�
 イベントは
 [ddd-domain-events](../ddd-domain-events/SKILL.md)。
 1 つの振る舞いにどのケースを何件書くかは
-[test-design-techniques](../test-design-techniques/SKILL.md)。
+[test-design-techniques](../test-design-techniques/SKILL.md)、
+テストと型・構築時の検査・DB の制約がそれぞれ何を担保しているかは
+[guarantee-map](../guarantee-map/SKILL.md)。
 
 ## 1. 層ごとに、テストの種類を変える
 
