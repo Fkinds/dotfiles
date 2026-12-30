@@ -65,7 +65,7 @@ react-effect-necessity、composition-patterns、react-best-practices)の規則�
 
 次は扱わない。別の点検役やコマンドの担当です。
 
-- TypeScript の型設計(typescript-reviewer)
+- TypeScript の型と書き方(typescript-reviewer)
 - SOLID・責務の混在(design-reviewer)、テストの書き方(test-reviewer)
 - 正しさのバグ(`/code-review`)
 
