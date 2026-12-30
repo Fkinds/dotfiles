@@ -132,6 +132,11 @@ class PlaceOrderOutput:
   dataclass の `slots=True` で足りる。validator / converter が大量で手書きが目立つ場合でも、
   `__post_init__` に不変条件を 1 か所へ集める読みやすさを優先する。
   すでに attrs を使うコードベースに合わせる場合だけ、入口と infrastructure で使う。
+- TypeScript でも同じ分担にする。リクエストは入口で `unknown` として受け、スキーマ(zod など)か
+  検証関数で検証する。ドメイン層の型をライブラリの型(zod の `z.infer`・`.brand()` など)で作らない。
+  理由は上の VO・エンティティの行と attrs の項目と同じで、ドメイン層を外部のライブラリに依存させない
+  ため。検証の書き方は
+  [typescript-type-design](../typescript-type-design/SKILL.md) 第 2 節。
 
 ## チェックリスト
 

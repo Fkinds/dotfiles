@@ -7,7 +7,9 @@ description: ドメインオブジェクトの状態と遷移の設計指針(boo
 
 ありうる状態と、どこからどこへ行けるかを、型とコードで固定する。
 [ddd-domain-object-completeness](../ddd-domain-object-completeness/SKILL.md) 第 5 節の
-「妥当な範囲だけを型で表す」を、ライフサイクルに広げたもの。
+「妥当な範囲だけを型で表す」を、ライフサイクルに広げたもの。TypeScript では `Enum` を文字列リテラルの
+ユニオンにし、遷移表と網羅の検査を [typescript-type-design](../typescript-type-design/SKILL.md)
+第 5 節の形で書く。
 
 複数の集約・複数日にまたがるプロセスの調整は
 [ddd-long-running-process](../ddd-long-running-process/SKILL.md)、
