@@ -117,7 +117,7 @@ guarantee-map の手順 5(穴を埋める候補を推奨と一緒に見せる)�
   `object.__new__` による迂回を含む)。
 - 確かめてから挿入するのに一意制約が無い、ロックとトランザクション(design-reviewer)。一意制約が
   あり、挿入の前の確認が二重の担保になっているものは、ここで扱う。
-- 例外の握り潰し(silent-failure-hunter)、`any` や `as` そのものの洗い出し(ts-type-design-analyzer)
+- 例外の握り潰し(silent-failure-hunter)、`any` や `as` そのものの洗い出し(typescript-reviewer)
 
 ## 報告
 

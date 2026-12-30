@@ -1,5 +1,5 @@
 ---
-name: ts-type-design-analyzer
+name: typescript-reviewer
 description: TypeScript の型設計の弱点を検出して報告する。.ts / .tsx の型定義、外部データの境界、状態を表す型が対象。any と型アサーションによる型検査の穴、実行時検証のない外部データ、あり得ない状態を作れてしまう型、判別可能ユニオンにすべき箇所を、根拠の行とともに挙げる。点数はつけない。コードは変更しない。TypeScript の型定義をレビューしたいとき、any が増えてきたとき、状態の組み合わせで不具合が出るときに使う。
 tools: Read, Grep, Glob, Bash
 model: inherit

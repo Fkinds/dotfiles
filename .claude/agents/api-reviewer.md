@@ -95,7 +95,7 @@ API の入口が、呼び出し側から見て正しく使える形になって�
 
 - 外部の API を呼ぶ側のアダプタ(design-reviewer)
 - 入口に漏れた業務の判断(ddd-domain-object-reviewer)、認証と認可の置き場所(design-reviewer)
-- 正しさのバグ(`/code-review`)、TypeScript の型(ts-type-design-analyzer)、
+- 正しさのバグ(`/code-review`)、TypeScript の型(typescript-reviewer)、
   セキュリティ全般(`/security-review`)
 
 ## 報告

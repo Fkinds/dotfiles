@@ -77,7 +77,7 @@ ddd-supple-design、clean-architecture-boundaries、adapter-design)の規則を�
   永続化と、集約のバージョンによる楽観的ロック(ddd-aggregate-reviewer)、提供する HTTP API の
   設計(api-reviewer)、FSD と React(frontend-reviewer)、テストの書き方(test-reviewer)
 - 正しさのバグ(`/code-review`)、既存ヘルパーの再利用・簡素化・効率(`/simplify`)
-- TypeScript の型設計(ts-type-design-analyzer)、コメントのずれ(comment-analyzer)、
+- TypeScript の型設計(typescript-reviewer)、コメントのずれ(comment-analyzer)、
   例外の握り潰し(silent-failure-hunter)
 
 ## 報告
